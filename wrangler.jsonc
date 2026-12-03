@@ -1,0 +1,28 @@
+{
+  // Nullwave -- static assets plus one preset-composing endpoint.
+  //
+  // The player is a complete application as static files alone:
+  //
+  //   npm run build        -> dist/, deployable to any static host
+  //   npx wrangler deploy  -> the same thing, plus /api/preset
+  //
+  // Nothing below is required for the player to work.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nullwave",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-09-01",
+
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+
+  // Workers AI: the keyless path for the preset composer. Harmless if the
+  // account has none -- `env.AI` is simply absent and the deterministic
+  // composer runs instead, which is a fully supported mode and not a
+  // degradation.
+  "ai": { "binding": "AI" },
+
+  "observability": { "enabled": true }
+}

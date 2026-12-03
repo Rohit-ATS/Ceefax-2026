@@ -24,6 +24,7 @@ import { AudioEngine } from './audio/engine.js';
 import { CORPUS } from './milkdrop/corpus.js';
 import { MilkdropEngine, SILENCE, type AudioFrame } from './milkdrop/engine.js';
 import { parsePreset, type Preset } from './milkdrop/preset.js';
+import { composeDeterministic } from './milkdrop/compose.js';
 import { Skin } from './skin/skin.js';
 import { EQ, EQ_BANDS, MAIN_HEIGHT, MAIN_WIDTH, SHADE_HEIGHT } from './skin/sprites.js';
 import { browserInflate } from './core/zip.js';
@@ -527,6 +528,82 @@ $('mic-button').addEventListener('click', () => {
 });
 $('tour-button').addEventListener('click', () => {
   void play().then(() => autopilot.start(performance.now()));
+});
+
+/* -------------------------------------------------------------------------- */
+/* Composing a preset from a description                                      */
+/* -------------------------------------------------------------------------- */
+
+const composeForm = document.getElementById('compose-form') as HTMLFormElement | null;
+const composeInput = document.getElementById('compose-input') as HTMLInputElement | null;
+const composeResult = document.getElementById('compose-result');
+
+/**
+ * Ask for a preset in words.
+ *
+ * Tries the Worker, which may have a model behind it. If there is no Worker --
+ * which is the case on any plain static deploy -- the SAME deterministic
+ * composer runs here in the browser instead. The feature is never missing,
+ * only better or worse.
+ */
+async function composeFromPrompt(prompt: string): Promise<void> {
+  if (composeResult) composeResult.textContent = 'composing...';
+  let source: string | null = null;
+  let origin = 'deterministic (in this browser)';
+  let rejected: string[] = [];
+  let accepted = 0;
+
+  try {
+    const response = await fetch('/api/preset', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ prompt }),
+    });
+    if (response.ok) {
+      const body = await response.json() as {
+        source?: string; origin?: string; rejected?: string[]; accepted?: number;
+      };
+      if (typeof body.source === 'string' && body.source.length > 0) {
+        source = body.source;
+        origin = body.origin ?? 'unknown';
+        rejected = body.rejected ?? [];
+        accepted = body.accepted ?? 0;
+      }
+    }
+  } catch {
+    // No Worker, offline, or blocked. The local composer handles it.
+  }
+
+  if (!source) source = composeDeterministic(prompt);
+
+  const preset = parsePreset(source, prompt.slice(0, 40) || 'composed');
+  if (preset.warnings.length > 0) {
+    // Should be unreachable: both composers run their output through the
+    // compiler. If it ever happens, say so rather than rendering nothing.
+    if (composeResult) {
+      composeResult.textContent = `the composer produced something unusable: ${preset.warnings[0]}`;
+    }
+    return;
+  }
+
+  presets.push(preset);
+  showPreset(presets.length - 1);
+
+  const lines = [`composed by: ${origin}`];
+  if (accepted > 0) lines.push(`${accepted} equations accepted`);
+  if (rejected.length > 0) {
+    lines.push(`${rejected.length} rejected by the compiler:`);
+    lines.push(...rejected.slice(0, 4).map((r) => `  ${r}`));
+  }
+  if (composeResult) composeResult.textContent = lines.join('\n');
+}
+
+composeForm?.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const prompt = composeInput?.value.trim() ?? '';
+  if (prompt.length === 0) return;
+  autopilot.interrupt();
+  void composeFromPrompt(prompt);
 });
 
 /* -------------------------------------------------------------------------- */

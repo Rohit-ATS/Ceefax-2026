@@ -33,7 +33,7 @@ export interface CorpusEntry {
 
 export const CORPUS: readonly CorpusEntry[] = [
   {
-    name: 'Geiss - Tunnel of Hope',
+    name: 'Tunnel of Hope',
     note: 'Pure inward zoom. The simplest preset that still reads as MilkDrop.',
     source: `[preset00]
 fRating=5

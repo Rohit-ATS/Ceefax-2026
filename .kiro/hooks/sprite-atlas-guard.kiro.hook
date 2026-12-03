@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Sprite atlas guard",
+  "description": "When the sprite atlas changes, both directions must be re-checked: the loader that cuts sprites out of a downloaded skin, and the generator that draws them into the built-in one. Changing a rectangle in one direction only is how you get a control that looks right and is clickable two pixels to the left.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/skin/sprites.ts"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "src/skin/sprites.ts has changed. The atlas is used in BOTH directions, so a change here has two consequences.\n\n1. Read the diff. For every rectangle that moved or changed size, check src/skin/builtin.ts: does the generator still draw that sprite inside its new rectangle? A sprite drawn at the old coordinates will now be cut from the wrong place, and the skin will render without any error.\n2. Check src/ui/hotspots.ts and src/ui/render.ts: neither may contain a literal coordinate. If a number appears there instead of an atlas reference, that is a bug even if it currently renders correctly.\n3. Check that no text cell got narrower. A 5x6 font needs 5n pixels for n characters; this is how 'STEREO' once became 'STEREC' in a 29px cell.\n4. Run `npm run make:shots`, then read the PNGs in docs/shots/ and describe what you actually see in the changed region. Do not report success from the tests alone -- every layout bug in this project was invisible to the tests and obvious in the screenshot.\n5. Run `npm run make:skin` (it writes a real .wsz and reads it back through Skin.fromArchive) and `npm test`.\n\nReport what changed, what you saw in the screenshot, and anything you had to fix."
+  }
+}

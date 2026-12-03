@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "fetch": {
+      "command": "uvx",
+      "args": ["mcp-server-fetch"],
+      "disabled": false,
+      "autoApprove": ["fetch"],
+      "_comment": "Used to read format documentation and archived preset/skin notes during design. Read-only, so auto-approved."
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."],
+      "disabled": false,
+      "autoApprove": ["read_file", "list_directory", "search_files"],
+      "_comment": "Read operations auto-approved; writes deliberately left to prompt, so a spec-driven run cannot quietly rewrite the atlas."
+    },
+    "git": {
+      "command": "uvx",
+      "args": ["mcp-server-git", "--repository", "."],
+      "disabled": false,
+      "autoApprove": ["git_status", "git_diff", "git_log", "git_show"],
+      "_comment": "The spec-drift and claims-audit hooks need the diff to tell spec-wrong from code-wrong. Inspection auto-approved; commit and push are not."
+    }
+  }
+}

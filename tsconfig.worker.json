@@ -12,9 +12,14 @@
     "noEmit": true,
     "isolatedModules": true
   },
+  // Only the DOM-free half of src/ is visible here. That is a standing check
+  // as much as a build setting: if the expression compiler or the preset
+  // parser ever acquires a browser dependency, this build breaks, and those
+  // two modules are exactly the ones that must run on a server.
   "include": [
     "worker",
     "src/milkdrop/expr.ts",
-    "src/milkdrop/preset.ts"
+    "src/milkdrop/preset.ts",
+    "src/milkdrop/compose.ts"
   ]
 }

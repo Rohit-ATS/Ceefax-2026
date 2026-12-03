@@ -192,3 +192,28 @@ button:active {
   #desk { padding: 10px; }
   #hud { display: none; }
 }
+
+#compose-form { display: flex; gap: 6px; margin-bottom: 8px; }
+#compose-input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 12px;
+  color: var(--green);
+  background: #02060a;
+  border: 1px solid var(--edge);
+  border-top-color: #000;
+  padding: 5px 8px;
+}
+#compose-input:focus { outline: 1px solid var(--green); outline-offset: -1px; }
+#compose-form button { margin: 0; }
+#compose-note { font-size: 11px; }
+#compose-result {
+  font-size: 11px;
+  white-space: pre-wrap;
+  color: var(--ink-dim);
+  border-left: 2px solid var(--chrome-light);
+  padding-left: 8px;
+  margin: 0 0 10px;
+}
+#compose-result:empty { display: none; }

@@ -54,6 +54,22 @@
       <li><kbd>F</kbd> full-screen visualiser &middot; <kbd>D</kbd> double size &middot; <kbd>W</kbd> windowshade</li>
       <li><kbd>G</kbd> equaliser &middot; <kbd>L</kbd> playlist &middot; <kbd>T</kbd> the tour</li>
     </ul>
+    <h2>Describe a preset</h2>
+    <form id="compose-form">
+      <input id="compose-input" type="text" maxlength="200" autocomplete="off"
+             placeholder="a haunted spiral, slow and cold"
+             aria-label="Describe the preset you want">
+      <button type="submit">Compose</button>
+    </form>
+    <p id="compose-note">
+      The equations are written, then <em>compiled by the same code the
+      renderer uses</em> before anything is drawn. A line that will not compile
+      is thrown away and reported. Works with no API key &mdash; without one, a
+      deterministic composer writes the preset in the browser.
+    </p>
+
+    <p id="compose-result" aria-live="polite"></p>
+
     <h2>Drop files on the window</h2>
     <ul>
       <li><strong>Audio</strong> &mdash; played locally. Nothing is uploaded anywhere.</li>

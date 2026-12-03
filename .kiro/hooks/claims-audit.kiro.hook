@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Claims audit",
+  "description": "Every number in the README and the submission must be reproducible by a command in the README. A stale figure read by a judge is worse than no figure. (This project already shipped a '19 kB gzipped' that was JS only against a real total of 24.0 kB.)",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["README.md", "docs/*.md", "SUBMISSION.md", "BLOG.md"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A public-facing document changed. Verify every factual claim in it by running something, not by remembering.\n\n1. Test count: run `npm test` and compare the reported number to the document.\n2. Bundle size: run `npm run build` and read the real figures. State precisely what the number covers -- JS only, or JS + CSS + HTML. We have already published a JS-only figure as a total once; do not do it again.\n3. Skin archive: run `npm run make:skin` and use the real byte counts for the .wsz and for the uncompressed bitmaps.\n4. Preset count, sheet count, glyph count, equaliser band count, mesh dimensions: check against the source, not against the previous draft.\n5. Dependency claim: confirm package.json still has zero runtime dependencies.\n6. Any 'supports X' claim: find the code and the test. If MilkDrop 2 HLSL shaders are mentioned, the document must say we parse and report them and deliberately do NOT execute them.\n7. Every command quoted in the document must exist in package.json scripts and must actually run.\n\nList each claim as verified with the figure, or wrong with the correct figure. Do not soften a wrong number -- replace it."
+  }
+}

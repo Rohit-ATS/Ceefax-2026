@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Preset semantics guard",
+  "description": "The expression compiler is the one component whose bugs are completely silent: a wrong edge case renders a black frame or a still image with nothing in the console. Any edit here re-runs the totality properties and re-checks the ns-eel rules.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/milkdrop/expr.ts", "src/milkdrop/preset.ts", "src/milkdrop/compose.ts"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "An expression-language file has changed. Its failure mode is silence, so verify rather than assume.\n\nRe-check these rules by reading the code, naming the line that implements each:\n- Division AND modulo by zero yield 0, not Infinity and not NaN. The whole historical corpus uses this as a guard-free 1/x.\n- Every arithmetic node clamps a non-finite result to zero.\n- Every variable READ is guarded, not only every write. The register file is shared mutable state written by other blocks, so guarding writes alone makes the totality claim false in exactly the case that matters.\n- compile() throws only ExprError, for any input string.\n- tryCompile() never throws.\n- Numbered blocks (per_frame_N, per_vertex_N, ...) sort NUMERICALLY. Lexical order puts per_frame_10 before per_frame_9, and the preset still renders -- just wrong, silently.\n- Numeric fields use Number(), never parseFloat. parseFloat('0.97*bass') returns 0.97 and discards the expression.\n- Band values are ~1.0, not 0..1. A preset written for 0..1 renders as a still image.\n\nThen run `npm test`. If any property test's numRuns was lowered, raise it back -- the evaluator properties run at 300-500 because the input space is arbitrary ASCII and 100 runs does not reach the interesting strings.\n\nFinally, compile all eight presets in src/milkdrop/corpus.ts and confirm zero warnings and zero errors. Report each rule with the line that implements it."
+  }
+}

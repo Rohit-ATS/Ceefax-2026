@@ -1,0 +1,29 @@
+# Preset composer — tasks
+
+- [x] 1. `HOUSE_RULES` — registers, functions, ranges, the ~1.0 convention
+  - _R2.1_
+- [x] 2. `validateLines` — per-line compile + rule check, reason per rejection
+  - _R2.2, R2.3_
+- [x] 3. `assemblePreset` — numbered blocks, defaults filled
+  - _R2.4_
+- [x] 4. `composeDeterministic` — mood words, prompt-seeded PRNG
+  - [x] 4.1 property test: any prompt → 0 warnings, 0 errors
+  - [x] 4.2 unit test: deterministic for a repeated prompt
+  - _R1.4, R1.5_
+- [x] 5. Move the shared half out of `worker/` into `src/milkdrop/compose.ts`
+  - [x] 5.1 add it to `tsconfig.worker.json` so DOM use fails the build
+  - [x] 5.2 repoint `tests/compose.test.ts`
+  - _R3.5, non-functional_
+- [x] 6. Worker
+  - [x] 6.1 `POST /api/preset`
+  - [x] 6.2 `viaAnthropic` (`claude-opus-5-5`)
+  - [x] 6.3 `viaWorkersAi`
+  - [x] 6.4 `MIN_ACCEPTED = 3`, else fall back
+  - [x] 6.5 return `{ preset, source, warnings, rejected }`
+  - _R4_
+- [x] 7. Browser UI
+  - [x] 7.1 `#compose-form`, `#compose-input`, `#compose-result`
+  - [x] 7.2 POST to `/api/preset`, fall back to the local composer on failure
+  - [x] 7.3 state which path produced the preset
+  - [x] 7.4 offer the preset as a `.milk` download
+  - _R1.2, R1.3, R4.5_

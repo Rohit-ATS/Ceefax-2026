@@ -1,0 +1,27 @@
+# Audio engine — tasks
+
+- [x] 1. Graph: preamp → 10 biquads → gain → panner → destination, built once
+  - _R3.1, R3.2, R5, non-functional_
+- [x] 2. `AudioContext` on first gesture
+  - _non-functional_
+- [x] 3. Transport: play/pause/stop/seek/prev/next; `MM:SS`; count-down mode
+  - _R1_
+- [x] 4. Decode a dropped file; report failure in the title display
+  - _R1.1, R1.5_
+- [x] 5. Synthesised track
+  - [x] 5.1 seeded, deterministic
+  - [x] 5.2 sections with differing energy, not a loop
+  - [x] 5.3 `Float32Array<ArrayBuffer>` for `copyToChannel`
+  - _R2_
+- [x] 6. Band analysis
+  - [x] 6.1 biquad splits + RMS
+  - [x] 6.2 12-second average, 0.02 floor, clamp to [0,8]
+  - [x] 6.3 document the ≈1.0 convention in the file header
+  - [x] 6.4 unit tests: silence, step, sustained
+  - _R4_
+- [x] 7. 512-sample waveform + spectrum for the analyser
+  - _R4.4_
+- [x] 8. Cosine-interpolated response curve for the equaliser window
+  - _R3.5_
+- [x] 9. Mono/stereo lamps from the real channel count
+  - _R5.3_

@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Spec drift check",
+  "description": "Specs that describe an older version of the code are worse than no specs: they are confidently wrong. When a spec changes, reconcile it with what the code actually does, in that direction.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [".kiro/specs/**/*.md"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A spec changed. Reconcile it with the code, and be willing to conclude the spec is wrong.\n\n1. For each acceptance criterion in the edited requirements.md, find the code that satisfies it and the test that proves it. List any criterion with no test -- an untested criterion is an aspiration.\n2. For each task marked [x] in tasks.md, confirm the work is actually in the tree. An inaccurate checklist is the fastest way to lose trust in the whole directory.\n3. Check that design.md's 'named risk' still describes the real risk. If the design changed enough that the risk moved, update the risk, not just the prose around it.\n4. Check the verification plan table: every row must name a test that exists.\n5. Check cross-references. tests/layout.test.ts and tests/expr.test.ts cite .kiro/specs/skin-engine/design.md and .kiro/specs/milkdrop-engine/design.md by path; those must resolve.\n\nReport mismatches as a list, each as spec-wrong or code-wrong, and say which you believe it is."
+  }
+}
