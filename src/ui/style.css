@@ -1,27 +1,30 @@
 /*
-  The room around the television.
-
-  Everything inside the frame is teletext, rasterised from bytes. Everything
-  outside it is 2026: a dark room, a matte set, and a remote control. The two
-  never mix -- no scanlines on the furniture, no teletext font in the body
-  copy. The contrast is what makes the picture read as a broadcast rather than
-  as a theme.
-*/
+ * The page around the windows.
+ * ---------------------------------------------------------------------------
+ * Two rules do most of the work here.
+ *
+ * 1. `image-rendering: pixelated` on every canvas. A skin is pixel art at a
+ *    fixed size. Letting the browser interpolate it when scaled is the single
+ *    most common way a tribute to this interface gets the look wrong -- it
+ *    turns a crisp 1998 window into a blurry photograph of one.
+ *
+ * 2. The windows scale by INTEGER factors only. 275x116 at 1.5x puts sprite
+ *    boundaries on half-pixels, and the bevels -- which are one pixel wide --
+ *    turn to mush. Doubling is what the original offered, and for the same
+ *    reason.
+ *
+ * Everything else is dark chrome and a monospace stack, kept deliberately
+ * plain so that nothing competes with the visualiser.
+ */
 
 :root {
-  --ink: #e8e6e0;
-  --ink-dim: #8e8c88;
-  --room: #07080c;
-  --room-2: #0d0f16;
-  --bezel: #16181d;
-  --bezel-2: #0a0b0f;
-  --edge: #2a2d35;
-  --tt-red: #ff0000;
-  --tt-green: #00ff00;
-  --tt-yellow: #ffff00;
-  --tt-cyan: #00ffff;
-  --sans: ui-sans-serif, -apple-system, "Segoe UI", Inter, Roboto, system-ui, sans-serif;
-  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --ink: #c8c8d8;
+  --ink-dim: #74748a;
+  --green: #2ae06a;
+  --chrome: #20202a;
+  --chrome-light: #3c3c48;
+  --edge: #0c0c12;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -29,403 +32,163 @@
 html, body {
   margin: 0;
   padding: 0;
-  background:
-    radial-gradient(120% 90% at 50% 0%, var(--room-2) 0%, var(--room) 60%, #04050a 100%);
+  height: 100%;
+  background: #05050a;
   color: var(--ink);
-  font-family: var(--sans);
-  -webkit-font-smoothing: antialiased;
-}
-
-body { min-height: 100vh; }
-
-.skip {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-  background: #fff;
-  color: #000;
-  padding: 0.6rem 1rem;
-  z-index: 100;
-}
-.skip:focus { left: 0.5rem; top: 0.5rem; }
-
-.sr-only {
-  position: absolute;
-  width: 1px; height: 1px;
-  margin: -1px; padding: 0;
+  font: 13px/1.55 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
 }
 
-.room {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: clamp(1.25rem, 4vw, 3rem) clamp(1rem, 3vw, 2rem) 4rem;
-}
-
-/* ---------------------------------------------------------------- titles */
-
-.titles { text-align: center; margin-bottom: clamp(1rem, 3vw, 2rem); }
-
-.titles h1 {
-  font-size: clamp(1.9rem, 6vw, 3.1rem);
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  margin: 0;
-  line-height: 1;
-}
-
-.titles h1 span {
-  display: inline-block;
-  margin-left: 0.5em;
-  font-size: 0.42em;
-  letter-spacing: 0.3em;
-  vertical-align: 0.9em;
-  color: var(--tt-cyan);
-  text-shadow: 0 0 18px rgba(0, 255, 255, 0.45);
-}
-
-.strap {
-  margin: 0.7rem 0 0;
-  color: var(--ink-dim);
-  font-size: clamp(0.84rem, 2.2vw, 1rem);
-}
-.strap em { color: var(--ink); font-style: normal; }
-
-/* ------------------------------------------------------------- the set */
-
-.set-wrap { position: relative; }
-
-/* Light spill from the tube onto the wall behind it. */
-.glow {
-  position: absolute;
-  inset: -8% -6% -14%;
-  background: radial-gradient(60% 50% at 50% 42%, rgba(70, 150, 190, 0.22), transparent 70%);
-  filter: blur(30px);
-  pointer-events: none;
+/* The visualiser is the page background. */
+#vis {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #000;
   z-index: 0;
 }
 
-.set {
-  position: relative;
-  z-index: 1;
-  border-radius: 22px;
-  padding: clamp(0.8rem, 2.4vw, 1.5rem);
-  background: linear-gradient(170deg, var(--bezel) 0%, var(--bezel-2) 100%);
-  border: 1px solid var(--edge);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.05) inset,
-    0 40px 70px -30px rgba(0, 0, 0, 0.9),
-    0 0 0 1px rgba(0, 0, 0, 0.6);
-}
-
-.screen {
-  position: relative;
-  border-radius: 14px / 18px;
-  overflow: hidden;
-  background: #000;
-  box-shadow:
-    0 0 0 2px #05060a,
-    0 0 40px rgba(0, 0, 0, 0.9) inset;
-}
-
-#tube {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  background: #05060a;
-}
-
-/* On-screen display: the receiver's own overlay, not part of the page. */
-.osd {
-  position: absolute;
-  top: 0.7rem;
-  right: 0.9rem;
-  font-family: var(--mono);
-  font-size: clamp(0.6rem, 1.5vw, 0.78rem);
-  letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.72);
-  text-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
-  pointer-events: none;
-  display: flex;
-  gap: 0.8em;
-}
-.osd .wait { color: var(--tt-yellow); }
-.osd .held { color: var(--tt-cyan); }
-.osd .deg { color: var(--tt-red); }
-
-.fascia {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.85rem 0.4rem 0.1rem;
-}
-
-.brand {
-  font-weight: 800;
-  letter-spacing: 0.22em;
-  font-size: 0.72rem;
-  color: #6e727c;
-}
-.brand i {
-  font-style: normal;
-  color: var(--tt-cyan);
-  opacity: 0.75;
-  margin-left: 0.35em;
-}
-
-.lamp {
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  background: #2b3a2f;
-  box-shadow: 0 0 0 1px #000 inset;
-  transition: background 200ms, box-shadow 200ms;
-}
-.lamp.on {
-  background: #46ff7a;
-  box-shadow: 0 0 10px rgba(70, 255, 122, 0.8);
-}
-.lamp.fault {
-  background: #ff4646;
-  box-shadow: 0 0 10px rgba(255, 70, 70, 0.8);
-}
-
-.model {
-  margin-left: auto;
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-  color: #4e525c;
-}
-
-/* ------------------------------------------------------------- caption */
-
-.caption {
-  min-height: 3.2em;
-  margin: 1.1rem auto 0;
-  max-width: 62ch;
-  text-align: center;
-  font-size: clamp(0.86rem, 2.2vw, 1.02rem);
-  line-height: 1.5;
-  color: var(--ink);
-  transition: opacity 250ms;
-}
-.caption:empty { opacity: 0; }
-
-/* ------------------------------------------------------------ controls */
-
-.controls {
+/* Shown only if WebGL2 is unavailable or a shader failed to compile. */
+#vis-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 0.9rem;
-  margin-top: 1.6rem;
+  place-items: center;
+  padding: 2rem;
+  text-align: center;
+  color: var(--ink-dim);
+  background: #000;
+}
+#vis-fallback[hidden] { display: none; }
+
+#desk {
+  position: relative;
+  z-index: 2;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  width: max-content;
 }
 
-.panel {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
-  border: 1px solid #1d2028;
-  border-radius: 14px;
-  padding: 0.9rem 0.95rem 1rem;
+#desk canvas {
+  display: block;
+  image-rendering: pixelated;
+  cursor: default;
+  /* The drop shadow is the only thing here the original could not do. It is
+     allowed because it is OUTSIDE the window: nothing is drawn over the skin. */
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.75));
+  outline: none;
 }
+#desk canvas:focus-visible {
+  outline: 1px solid var(--green);
+  outline-offset: 2px;
+}
+#desk canvas[hidden] { display: none; }
 
-.panel h2 {
-  margin: 0 0 0.7rem;
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: #6b6f79;
+/* The tour's caption strip. Outside the windows, always. */
+#caption {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 14px 20px;
+  background: linear-gradient(to top, rgba(5, 5, 10, 0.96), rgba(5, 5, 10, 0.82));
+  border-top: 1px solid var(--chrome-light);
+  font-size: 14px;
+  line-height: 1.5;
+  max-height: 30vh;
+  overflow: auto;
+}
+#caption[hidden] { display: none; }
+
+#hud {
+  position: fixed;
+  right: 14px;
+  top: 12px;
+  z-index: 3;
+  margin: 0;
+  text-align: right;
+  font-size: 11px;
+  color: var(--ink-dim);
+  pointer-events: none;
+  text-shadow: 0 1px 3px #000;
+}
+#hud p { margin: 0; }
+#preset-name { color: var(--green); }
+
+/* The text layer. Scrollable, because it is the accessible version of the UI. */
+#help {
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: min(380px, 100%);
+  z-index: 3;
+  padding: 20px 22px 32px;
+  overflow: auto;
+  background: rgba(5, 5, 10, 0.92);
+  border-left: 1px solid var(--chrome-light);
+  transition: transform 0.18s ease-out;
+}
+#help.collapsed { transform: translateX(calc(100% - 34px)); }
+
+#help h1 { font-size: 15px; margin: 0 0 10px; color: var(--green); letter-spacing: 0.06em; }
+#help h2 { font-size: 12px; margin: 18px 0 6px; color: var(--ink); text-transform: uppercase; letter-spacing: 0.12em; }
+#help p { margin: 0 0 10px; color: var(--ink-dim); }
+#help ul { margin: 0 0 10px; padding-left: 18px; color: var(--ink-dim); }
+#help li { margin-bottom: 4px; }
+#help code { color: var(--green); }
+#colophon { font-size: 11px; opacity: 0.75; margin-top: 20px; }
+
+kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 1px 5px;
+  border: 1px solid var(--chrome-light);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--chrome);
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+  text-align: center;
 }
 
 button {
   font: inherit;
+  font-size: 12px;
   color: var(--ink);
-  background: #15171d;
-  border: 1px solid #272a33;
-  border-radius: 9px;
-  padding: 0.5rem 0.7rem;
+  background: linear-gradient(var(--chrome-light), var(--chrome));
+  border: 1px solid var(--edge);
+  border-top-color: #6c6c80;
+  border-left-color: #6c6c80;
+  padding: 5px 11px;
+  margin: 0 6px 6px 0;
   cursor: pointer;
-  transition: background 120ms, border-color 120ms, transform 60ms;
 }
-button:hover { background: #1c1f27; border-color: #353947; }
-button:active { transform: translateY(1px); }
-button:focus-visible { outline: 2px solid var(--tt-cyan); outline-offset: 2px; }
-
-.colour-keys { display: grid; gap: 0.45rem; }
-.colour-keys .key {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.86rem;
-  text-align: left;
+button:hover { color: var(--green); }
+button:active {
+  border-top-color: var(--edge);
+  border-left-color: var(--edge);
+  border-bottom-color: #6c6c80;
+  border-right-color: #6c6c80;
 }
-.colour-keys .key span {
-  width: 13px; height: 13px;
-  border-radius: 3px;
-  flex: none;
-  box-shadow: 0 0 10px currentColor;
-}
-.k-red span { background: var(--tt-red); color: var(--tt-red); }
-.k-green span { background: var(--tt-green); color: var(--tt-green); }
-.k-yellow span { background: var(--tt-yellow); color: var(--tt-yellow); }
-.k-cyan span { background: var(--tt-cyan); color: var(--tt-cyan); }
-
-.digits {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.4rem;
-}
-.digits button {
-  font-family: var(--mono);
-  font-size: 1rem;
-  padding: 0.55rem 0;
-  text-align: center;
-}
-.digits .wide { grid-column: 2; }
-
-.entry {
-  margin: 0.7rem 0 0;
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.22em;
-  color: var(--tt-yellow);
-  min-height: 1.2em;
-}
-
-.actions { display: grid; gap: 0.4rem; align-content: start; }
-.actions .action { text-align: left; font-size: 0.85rem; }
-.actions .primary {
-  background: #143039;
-  border-color: #1f5566;
-  color: #bff4ff;
-  font-weight: 600;
-}
-.actions .primary:hover { background: #18404c; }
-.actions .action[aria-pressed="true"] {
-  background: #1b2a18;
-  border-color: #2f5a28;
-  color: #cdf5c4;
-}
-
-.status dl {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.25rem 0.8rem;
-  margin: 0;
-  font-size: 0.8rem;
-}
-.status dt { color: #6b6f79; }
-.status dd {
-  margin: 0;
-  font-family: var(--mono);
-  color: var(--ink);
-}
-
-.hint {
-  margin: 0.9rem 0 0;
-  font-size: 0.7rem;
-  line-height: 1.7;
-  color: #6b6f79;
-}
-kbd {
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  background: #1a1d24;
-  border: 1px solid #2a2e38;
-  border-radius: 4px;
-  padding: 0.05em 0.35em;
-  color: #b9bcc4;
-}
-
-/* -------------------------------------------------------------- asking */
-
-.asking {
-  margin-top: 1rem;
-  background: #10121a;
-  border: 1px solid #262a3a;
-  border-radius: 14px;
-  padding: 1rem;
-}
-.asking label {
-  display: block;
-  font-size: 0.82rem;
-  color: var(--ink-dim);
-  margin-bottom: 0.6rem;
-}
-.asking form { display: flex; gap: 0.5rem; }
-.asking input {
-  flex: 1;
-  font: inherit;
-  padding: 0.6rem 0.8rem;
-  border-radius: 9px;
-  border: 1px solid #2d3242;
-  background: #080a10;
-  color: var(--ink);
-}
-.asking input:focus-visible { outline: 2px solid var(--tt-cyan); outline-offset: 1px; }
-
-/* ------------------------------------------------------------- reading */
-
-.reading { margin-top: 2.4rem; }
-.reading h2 {
-  font-size: 0.95rem;
-  letter-spacing: 0.04em;
-  margin: 0 0 0.5rem;
-}
-.reading > p {
-  margin: 0 0 1rem;
-  max-width: 68ch;
-  color: var(--ink-dim);
-  font-size: 0.86rem;
-  line-height: 1.6;
-}
-
-.text-layer {
-  font-family: var(--mono);
-  font-size: clamp(0.6rem, 1.55vw, 0.82rem);
-  line-height: 1.35;
-  white-space: pre;
-  overflow-x: auto;
-  margin: 0;
-  padding: 1rem 1.1rem;
-  background: #05060a;
-  border: 1px solid #1c1f27;
-  border-radius: 12px;
-  color: #c9ccd4;
-  tab-size: 1;
-}
-.text-layer:focus-visible { outline: 2px solid var(--tt-cyan); outline-offset: 2px; }
-
-/* ----------------------------------------------------------- colophon */
-
-.colophon {
-  margin-top: 2.6rem;
-  padding-top: 1.4rem;
-  border-top: 1px solid #16181f;
-  color: #5f636d;
-  font-size: 0.78rem;
-  line-height: 1.65;
-}
-.colophon p { margin: 0 0 0.6rem; max-width: 76ch; }
-.colophon strong { color: #9a9ea8; }
-.colophon code {
-  font-family: var(--mono);
-  font-size: 0.92em;
-  color: #7f8490;
-}
-
-/* --------------------------------------------------------- preferences */
 
 @media (prefers-reduced-motion: reduce) {
-  .caption { transition: none; }
-  .lamp { transition: none; }
+  #help { transition: none; }
 }
 
-@media (max-width: 560px) {
-  .set { border-radius: 16px; }
-  .controls { grid-template-columns: 1fr 1fr; }
-  .status { grid-column: 1 / -1; }
+/* On a narrow screen the text layer takes the whole width and the windows sit
+   above it, rather than the two overlapping. */
+@media (max-width: 760px) {
+  body { overflow: auto; }
+  #help { position: static; width: 100%; border-left: 0; border-top: 1px solid var(--chrome-light); }
+  #desk { padding: 10px; }
+  #hud { display: none; }
 }

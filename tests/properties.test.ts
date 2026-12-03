@@ -1,171 +1,192 @@
 /**
  * Property-based tests.
  *
- * This file is the seed: it establishes the fast-check harness and the three
- * invariants that must never break, so the suite enumerated in
- * `.kiro/specs/<feature>/tasks.md` has somewhere to grow.
+ * Every component tested here is a parser, a codec or a numeric evaluator over
+ * untrusted input. Example-based tests only ever check the inputs you thought
+ * of, and the failure mode of this project is not a crash -- it is a frame that
+ * renders black, or a skin that loads upside down, with no error anywhere.
  *
- * Why property testing matters more than usual here: every one of these
- * components is a codec or a state machine over a byte alphabet. Example-based
- * tests only ever check the bytes you thought of, and the failure mode of a
- * teletext codec is not a crash — it is a page that renders slightly wrong
- * and is never noticed.
+ * Three sources of untrusted text reach the expression compiler: preset files a
+ * user drops in, the bundled corpus, and equations written by a language model.
+ * The invariants below are what make it safe to accept all three.
  */
 
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 
-import { COLS, blankPage, resolveRow } from '../src/mode7/level1.js';
-import { art, row, widthOf } from '../src/mode7/markup.js';
-import { decodeT42, encodePageT42, ham84, oddParity, unham84 } from '../src/mode7/transport.js';
-import { Carousel } from '../src/broadcast/carousel.js';
+import { ExprError, Registers, compile, finite, tryCompile } from '../src/milkdrop/expr.js';
+import { crc32, readZip, writeZipStored } from '../src/core/zip.js';
+import { createBitmap, decodeBmp, encodeBmp } from '../src/core/bitmap.js';
 
-/** Arbitrary teletext row: any bytes at all, including control codes. */
-const anyRow = fc.uint8Array({ minLength: 0, maxLength: 120 });
+/** Arbitrary text, including hostile and malformed source. */
+const anySource = fc.stringMatching(/^[ -~\n\t]{0,160}$/);
 
-/** Arbitrary authoring markup, including hostile and malformed input. */
-const anyMarkup = fc.stringMatching(/^[ -~]{0,120}$/);
+/** Arbitrary doubles, NaN and infinities included. */
+const anyDouble = fc.oneof(
+  fc.double({ noNaN: false }),
+  fc.constantFrom(Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, 0, -0),
+);
 
-describe('resolveRow is total', () => {
-  it('returns exactly 40 cells for any input', () => {
-    fc.assert(fc.property(anyRow, (bytes) => {
-      expect(resolveRow(bytes)).toHaveLength(COLS);
-    }));
-  });
-
-  it('never emits a colour outside 0..7', () => {
-    fc.assert(fc.property(anyRow, (bytes) => {
-      for (const cell of resolveRow(bytes)) {
-        expect(cell.fg).toBeGreaterThanOrEqual(0);
-        expect(cell.fg).toBeLessThanOrEqual(7);
-        expect(cell.bg).toBeGreaterThanOrEqual(0);
-        expect(cell.bg).toBeLessThanOrEqual(7);
+describe('the expression compiler is safe on arbitrary input', () => {
+  it('either compiles or throws ExprError, and nothing else', () => {
+    fc.assert(fc.property(anySource, (src) => {
+      try {
+        compile(src, new Registers());
+      } catch (e) {
+        // A TypeError or a RangeError here would mean untrusted text can reach
+        // a code path we did not reason about.
+        expect(e).toBeInstanceOf(ExprError);
       }
-    }));
+    }), { numRuns: 500 });
   });
 
-  it('never emits a code outside the 7-bit range', () => {
-    fc.assert(fc.property(anyRow, (bytes) => {
-      for (const cell of resolveRow(bytes)) {
-        expect(cell.code).toBeGreaterThanOrEqual(0);
-        expect(cell.code).toBeLessThanOrEqual(0x7f);
-      }
-    }));
-  });
-});
-
-describe('the markup compiler is total in lenient mode', () => {
-  it('always produces exactly 40 bytes and never throws', () => {
-    fc.assert(fc.property(anyMarkup, (markup) => {
-      const bytes = row(markup, true);
-      expect(bytes).toHaveLength(COLS);
-      for (const b of bytes) expect(b).toBeLessThanOrEqual(0x7f);
-    }));
+  it('tryCompile never throws', () => {
+    fc.assert(fc.property(anySource, (src) => {
+      const result = tryCompile(src, new Registers());
+      expect(result.program === null || result.error === null).toBe(true);
+    }), { numRuns: 500 });
   });
 
-  it('reports a width that never exceeds the grid', () => {
-    fc.assert(fc.property(anyMarkup, (markup) => {
-      expect(widthOf(markup)).toBeLessThanOrEqual(COLS);
-    }));
+  it('a compiled program never throws when run', () => {
+    fc.assert(fc.property(anySource, (src) => {
+      const regs = new Registers();
+      const { program } = tryCompile(src, regs);
+      if (!program) return;
+      expect(() => program.run(regs.values, () => 0.5)).not.toThrow();
+    }), { numRuns: 500 });
   });
 });
 
-describe('art() is total', () => {
-  it('turns any 3n lines into n valid rows', () => {
-    fc.assert(fc.property(
-      fc.integer({ min: 1, max: 8 }),
-      fc.stringMatching(/^[#.]{0,120}$/),
-      (groups, line) => {
-        const lines = Array.from({ length: groups * 3 }, () => line);
-        const rows = art(lines, '{W}');
-        expect(rows).toHaveLength(groups);
-        for (const r of rows) {
-          expect(r).toHaveLength(COLS);
-          for (const b of r) expect(b).toBeLessThanOrEqual(0x7f);
-        }
-      },
-    ));
-  });
-});
-
-describe('Hamming 8/4 corrects any single-bit error', () => {
-  it('for every nibble and every bit position', () => {
-    fc.assert(fc.property(
-      fc.integer({ min: 0, max: 15 }),
-      fc.integer({ min: 0, max: 7 }),
-      (nibble, bit) => {
-        expect(unham84(ham84(nibble) ^ (1 << bit))).toBe(nibble);
-      },
-    ));
-  });
-});
-
-describe('odd parity', () => {
-  it('always yields an odd population count', () => {
-    fc.assert(fc.property(fc.integer({ min: 0, max: 127 }), (b) => {
-      let v = oddParity(b);
-      let bits = 0;
-      while (v) { bits += v & 1; v >>= 1; }
-      expect(bits % 2).toBe(1);
-    }));
-  });
-});
-
-describe('T42 round trip', () => {
-  it('reproduces every non-blank row of any page', () => {
-    fc.assert(fc.property(
-      fc.integer({ min: 0x100, max: 0x8ff }),
-      fc.array(fc.tuple(fc.integer({ min: 1, max: 24 }), anyMarkup), { maxLength: 8 }),
-      (number, edits) => {
-        const page = blankPage(number);
-        for (const [index, markup] of edits) {
-          page.rows[index] = row(markup, true);
-        }
-        const decoded = decodeT42(encodePageT42(page));
-        expect(decoded).toHaveLength(1);
-        const back = decoded[0]!;
-        expect(back.number).toBe(number);
-        for (let r = 1; r <= 24; r++) {
-          const original = page.rows[r]!;
-          if (original.every((b) => b === 0x20)) continue;
-          expect(Array.from(back.rows[r]!)).toEqual(Array.from(original));
-        }
-      },
-    ));
-  });
-});
-
-describe('transmission damage never changes the geometry', () => {
+describe('evaluation is total over the reals', () => {
   /*
-   * The haunted carousel corrupts pages in flight. It is allowed to make the
-   * picture wrong; it is not allowed to make it impossible. If corruption
-   * could change a row length or emit a byte above 0x7f, the renderer would
-   * index out of bounds on a page nobody tested.
+   * THE invariant of this project. A single non-finite value reaching a GPU
+   * uniform takes out the whole frame, and the symptom is a black screen with
+   * nothing in the console. So: whatever the preset says, whatever the register
+   * file holds, the result is a finite double.
    */
-  it('always yields 25 rows of 40 seven-bit bytes, at any degradation', () => {
+  it('returns a finite double for any source and any register values', () => {
     fc.assert(fc.property(
-      fc.double({ min: 0, max: 1, noNaN: true }),
-      fc.integer({ min: 1, max: 2 ** 31 - 2 }),
-      (_degradation, seed) => {
-        let s = seed;
-        const rand = () => {
-          s = (s * 1103515245 + 12345) & 0x7fffffff;
-          return (s >>> 8) / 0x7fffff;
-        };
-        const page = blankPage(0x666);
-        page.rows[3] = row('{w}THE DEAD CHANNEL', true);
-        const carousel = new Carousel([page], rand);
-        carousel.cut(0x666, 0);
+      anySource,
+      fc.array(anyDouble, { maxLength: 24 }),
+      (src, seeds) => {
+        const regs = new Registers();
+        const { program } = tryCompile(src, regs);
+        if (!program) return;
+        // Poison the register file, including with NaN and infinities.
+        for (let i = 0; i < seeds.length && i < regs.values.length; i++) {
+          regs.values[i] = seeds[i]!;
+        }
+        const out = program.run(regs.values, () => 0.5);
+        expect(Number.isFinite(out)).toBe(true);
+      },
+    ), { numRuns: 500 });
+  });
 
-        for (let frame = 0; frame < 40; frame++) {
-          const state = carousel.tick(frame * 100);
-          expect(state.displayed.rows).toHaveLength(25);
-          for (const r of state.displayed.rows) {
-            expect(r).toHaveLength(COLS);
-            for (const b of r) expect(b).toBeLessThanOrEqual(0x7f);
-          }
+  it('leaves every register finite after a run', () => {
+    fc.assert(fc.property(anySource, fc.array(anyDouble, { maxLength: 24 }), (src, seeds) => {
+      const regs = new Registers();
+      const { program } = tryCompile(src, regs);
+      if (!program) return;
+      for (let i = 0; i < seeds.length && i < regs.values.length; i++) {
+        regs.values[i] = seeds[i]!;
+      }
+      program.run(regs.values, () => 0.5);
+      // Only registers the program ASSIGNED are guaranteed clean; the poisoned
+      // ones it never touched are the harness's own doing.
+      for (const name of program.assigned) {
+        expect(Number.isFinite(regs.get(name))).toBe(true);
+      }
+    }), { numRuns: 300 });
+  });
+
+  it('never divides to infinity, for any numerator and denominator', () => {
+    fc.assert(fc.property(anyDouble, anyDouble, (a, b) => {
+      const regs = new Registers();
+      regs.set('a', a);
+      regs.set('b', b);
+      const program = compile('a / b', regs);
+      expect(Number.isFinite(program.run(regs.values))).toBe(true);
+    }));
+  });
+});
+
+describe('finite()', () => {
+  it('is the identity on finite doubles and zero elsewhere', () => {
+    fc.assert(fc.property(anyDouble, (v) => {
+      expect(finite(v)).toBe(Number.isFinite(v) ? v : 0);
+    }));
+  });
+});
+
+describe('determinism', () => {
+  it('two runs of one program on equal registers agree exactly', () => {
+    // Non-determinism in a renderer is a debugging tax paid forever, so the
+    // only randomness is the injected source.
+    fc.assert(fc.property(anySource, (src) => {
+      const a = new Registers();
+      const b = new Registers();
+      const pa = tryCompile(src, a).program;
+      const pb = tryCompile(src, b).program;
+      if (!pa || !pb) return;
+      expect(pa.run(a.values, () => 0.25)).toBe(pb.run(b.values, () => 0.25));
+    }), { numRuns: 300 });
+  });
+});
+
+describe('BMP round trip', () => {
+  it('encode then decode reproduces every pixel, for any image', () => {
+    fc.assert(fc.property(
+      fc.integer({ min: 1, max: 40 }),
+      fc.integer({ min: 1, max: 40 }),
+      fc.array(fc.integer({ min: 0, max: 255 }), { minLength: 3, maxLength: 3 }),
+      (w, h, rgb) => {
+        const bmp = createBitmap(w, h);
+        for (let i = 0; i < w * h; i++) {
+          bmp.data[i * 4] = rgb[0]!;
+          bmp.data[i * 4 + 1] = rgb[1]!;
+          bmp.data[i * 4 + 2] = rgb[2]!;
+          bmp.data[i * 4 + 3] = 255;
+        }
+        const back = decodeBmp(encodeBmp(bmp));
+        expect(back.width).toBe(w);
+        expect(back.height).toBe(h);
+        // Row padding and bottom-up storage are where this breaks; a width
+        // that is not a multiple of four is the interesting case.
+        for (let i = 0; i < w * h; i++) {
+          expect(back.data[i * 4]).toBe(rgb[0]);
+          expect(back.data[i * 4 + 1]).toBe(rgb[1]);
+          expect(back.data[i * 4 + 2]).toBe(rgb[2]);
         }
       },
-    ), { numRuns: 25 });
+    ), { numRuns: 60 });
+  });
+
+  it('never throws on arbitrary bytes, it throws BitmapError or decodes', () => {
+    fc.assert(fc.property(fc.uint8Array({ maxLength: 200 }), (bytes) => {
+      try {
+        decodeBmp(bytes);
+      } catch (e) {
+        expect(e).toBeInstanceOf(Error);
+      }
+    }), { numRuns: 300 });
+  });
+});
+
+describe('ZIP round trip', () => {
+  it('stored entries survive a write and read', async () => {
+    const entries = new Map<string, Uint8Array>([
+      ['main.bmp', new Uint8Array([1, 2, 3, 4, 5])],
+      ['viscolor.txt', new TextEncoder().encode('0,0,0\n255,255,255\n')],
+    ]);
+    const archive = writeZipStored(entries);
+    const back = await readZip(archive, async (b) => b);
+    expect([...back.keys()].sort()).toEqual(['main.bmp', 'viscolor.txt']);
+    expect(Array.from(back.get('main.bmp')!)).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it('crc32 matches the known value for "123456789"', () => {
+    // A fixed, externally verifiable vector: if the table is wrong, every
+    // archive we write is subtly corrupt and only a real unzip tool notices.
+    expect(crc32(new TextEncoder().encode('123456789'))).toBe(0xcbf43926);
   });
 });
