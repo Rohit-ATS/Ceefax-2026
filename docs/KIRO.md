@@ -41,9 +41,9 @@ when a matching file is open.
 | `product.md` | always | What Nullwave is, who for, and six non-negotiables |
 | `tech.md` | always | Stack, one-way layering, and the rules that have bitten us |
 | `structure.md` | always | Layout and conventions |
-| `skin-format.md` | `src/{skin,core}/**` | What `.wsz` archives actually contain |
+| `skin-format.md` | `src/{skin,core}/**`, `tools/make-skin.ts` | What `.wsz` archives actually contain |
 | `preset-language.md` | `src/milkdrop/**`, `worker/**` | ns-eel semantics |
-| `testing.md` | `tests/**` | Why this project is property-tested |
+| `testing.md` | `tests/**`, `src/milkdrop/compose.ts` | Why this project is property-tested |
 
 The conditional ones are the interesting half. `preset-language.md` loads only
 when a file under `src/milkdrop/` is open, and it carries the rules that have
