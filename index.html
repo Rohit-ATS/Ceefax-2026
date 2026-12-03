@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CEEFAX 2026 — the signal never died</title>
+<meta name="description" content="Broadcast teletext, resurrected. A hand-cut SAA5050 character ROM, Level 1 attribute semantics, Hamming 8/4 packets on a real carousel, and a newsroom of AI sub-editors typesetting live data into 40 columns." />
+<meta name="theme-color" content="#07080c" />
+<meta property="og:title" content="CEEFAX 2026" />
+<meta property="og:description" content="Broadcast teletext, resurrected as a live AI information service. The signal never died." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Crect x='1' y='2' width='4' height='3' fill='%2300ffff'/%3E%3Crect x='6' y='2' width='4' height='3' fill='%23ffff00'/%3E%3Crect x='11' y='2' width='4' height='3' fill='%2300ff00'/%3E%3Crect x='1' y='7' width='14' height='2' fill='%23fff'/%3E%3Crect x='1' y='11' width='9' height='2' fill='%23ff0000'/%3E%3C/svg%3E" />
+</head>
+<body>
+<a class="skip" href="#text-layer">Skip to the page as text</a>
+
+<main class="room">
+
+  <header class="titles">
+    <h1>CEEFAX<span>2026</span></h1>
+    <p class="strap">Broadcast teletext, resurrected. <em>The signal never died.</em></p>
+  </header>
+
+  <div class="set-wrap">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="set">
+      <div class="screen">
+        <canvas id="tube" width="960" height="720"
+                aria-label="Teletext screen. The same content is available as text below."></canvas>
+        <div class="osd" id="osd" aria-hidden="true"></div>
+      </div>
+      <div class="fascia">
+        <span class="brand">CEEFAX<i>2026</i></span>
+        <span class="lamp" id="lamp" aria-hidden="true"></span>
+        <span class="model">MODE 7 &middot; LEVEL 1 &middot; 40&times;25</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="caption" id="caption" role="status" aria-live="polite"></p>
+
+  <section class="controls" aria-label="Remote control">
+
+    <div class="panel keys">
+      <h2>FASTEXT</h2>
+      <div class="colour-keys">
+        <button type="button" class="key k-red" data-colour="0"><span></span>Red</button>
+        <button type="button" class="key k-green" data-colour="1"><span></span>Green</button>
+        <button type="button" class="key k-yellow" data-colour="2"><span></span>Yellow</button>
+        <button type="button" class="key k-cyan" data-colour="3"><span></span>Cyan</button>
+      </div>
+    </div>
+
+    <div class="panel keypad">
+      <h2>Page</h2>
+      <div class="digits">
+        <button type="button" data-digit="1">1</button>
+        <button type="button" data-digit="2">2</button>
+        <button type="button" data-digit="3">3</button>
+        <button type="button" data-digit="4">4</button>
+        <button type="button" data-digit="5">5</button>
+        <button type="button" data-digit="6">6</button>
+        <button type="button" data-digit="7">7</button>
+        <button type="button" data-digit="8">8</button>
+        <button type="button" data-digit="9">9</button>
+        <button type="button" data-digit="0" class="wide">0</button>
+      </div>
+      <p class="entry" id="entry" aria-live="polite">Type three digits</p>
+    </div>
+
+    <div class="panel actions">
+      <h2>Set</h2>
+      <button type="button" id="btn-play" class="action primary">Play the tour</button>
+      <button type="button" id="btn-reveal" class="action">Reveal</button>
+      <button type="button" id="btn-hold" class="action">Hold</button>
+      <button type="button" id="btn-sub" class="action">Next subpage</button>
+      <button type="button" id="btn-ask" class="action">Ask the Oracle</button>
+      <button type="button" id="btn-sound" class="action" aria-pressed="false">Sound off</button>
+      <button type="button" id="btn-t42" class="action">Export this page (.t42)</button>
+    </div>
+
+    <div class="panel status" aria-label="Receiver status">
+      <h2>Receiver</h2>
+      <dl>
+        <dt>Page</dt><dd id="st-page">100</dd>
+        <dt>Subpage</dt><dd id="st-sub">1/1</dd>
+        <dt>Signal</dt><dd id="st-signal">locked</dd>
+        <dt>Source</dt><dd id="st-source">bundled</dd>
+        <dt>Pages</dt><dd id="st-pages">0</dd>
+      </dl>
+      <p class="hint">
+        Keys: <kbd>0</kbd>–<kbd>9</kbd> page &middot;
+        <kbd>R</kbd><kbd>G</kbd><kbd>Y</kbd><kbd>C</kbd> fastext &middot;
+        <kbd>Space</kbd> reveal &middot; <kbd>H</kbd> hold &middot;
+        <kbd>→</kbd> subpage &middot; <kbd>A</kbd> ask &middot; <kbd>M</kbd> sound
+      </p>
+    </div>
+
+  </section>
+
+  <section class="asking" id="asking" hidden>
+    <label for="question">Ask the Oracle — the answer is typeset into teletext and transmitted on page 401</label>
+    <form id="ask-form">
+      <input type="text" id="question" name="question" maxlength="160" autocomplete="off"
+             placeholder="What happened to Ceefax?" />
+      <button type="submit">Transmit</button>
+    </form>
+  </section>
+
+  <section class="reading">
+    <h2>The page, as text</h2>
+    <p>
+      Derived from the same 40-byte rows as the picture, never maintained
+      separately. Teletext is a character grid, so it reads aloud losslessly —
+      which is most of the argument for bringing it back.
+    </p>
+    <div id="text-layer"></div>
+  </section>
+
+  <footer class="colophon">
+    <p>
+      <strong>CEEFAX 2026</strong> — built for Kiroween 2026, category
+      <em>Resurrection</em>. Hand-cut SAA5050 character ROM, ETS 300 706 Level 1
+      presentation, Hamming 8/4 T42 packet transport, <code>.tti</code> and
+      <code>.t42</code> interchange, and a newsroom of agents on the
+      sub-editor&rsquo;s desk.
+    </p>
+    <p>
+      Live data: Hacker News, Wikipedia current events, Open-Meteo, USGS,
+      Open Notify, CoinGecko. No API keys, no tracking, no cookies.
+      All audio is synthesised; there are no media files in this project.
+    </p>
+  </footer>
+
+</main>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Column budget guard",
+  "description": "Teletext rows are 40 columns including control codes, and a colour change costs a column. Page source is the easiest place in the project to overrun by one and not notice until a word is clipped on air.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "src/pages/*.ts"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Page source was edited. For every row of markup in the diff, count the columns it will occupy, remembering that every control token such as {r} or {dh} occupies one column and that {~n} occupies n.\n\nFlag any row that exceeds 40, any double-height row that does not leave the row beneath it empty for its lower half, and any page whose FASTEXT labels exceed 9 characters per field.\n\nDo not reformat anything else. Report a table of offending rows with their true widths, then fix only those rows, preserving the editorial wording wherever possible by cutting rather than rewrapping."
+  }
+}

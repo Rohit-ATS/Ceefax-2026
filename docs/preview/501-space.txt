@@ -1,0 +1,25 @@
+ P501  CEEFAX  501  Thu 03 Dec  13:51/34
+  SPACE
+
+
+ INTERNATIONAL SPACE STATION
+
+ LATITUDE            24.6000
+ LONGITUDE          -58.3000
+ CREW ABOARD               7
+ ALTITUDE             408 km
+ SPEED            27 600 kph
+
+
+
+
+
+
+
+
+
+
+ Source: Open Notify
+
+
+ WORLD     NEWS      ORACLE    INDEX

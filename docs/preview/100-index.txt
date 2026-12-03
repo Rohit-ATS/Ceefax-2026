@@ -1,0 +1,25 @@
+ P100  CEEFAX  100  Thu 03 Dec  13:51/34
+
+
+
+
+                  2026
+          THE SIGNAL NEVER DIED
+
+ 101  NEWS HEADLINES  301  WEATHER
+ 102  TECHNOLOGY     302  WORLD MONITOR
+ 201  MARKETS        401  THE ORACLE
+ 202  CRYPTO         501  SPACE
+ 700  HOW THIS WORKS  900  TEST PAGE
+ 888  SUBTITLES      666   ?  ?  ?
+
+ A page is under 1 kilobyte. It works on
+ any bandwidth, and reads aloud whole.
+
+ 024 PAGES           4 AGENTS ON SHIFT
+ TYPE A PAGE NUMBER, OR PRESS A COLOUR
+
+
+
+
+ NEWS      WEATHER   ORACLE    ABOUT

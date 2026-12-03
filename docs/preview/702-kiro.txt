@@ -1,0 +1,25 @@
+ P700  CEEFAX  700  Thu 03 Dec  13:51/34
+  BUILT WITH KIRO
+
+ Four specs, written before any code:
+
+ mode7-renderer   charset, attributes,
+                 rounding, CRT stage
+ broadcast-carousel  packets, magazines,
+                 page wait, subpages
+ newsroom-agents  fetch, sub-edit,
+                 typeset into 40x24
+ haunted-signal   decay model, ghosts
+
+ Steering docs held the hard line: no
+ webfonts, no HTML text, 40 columns, and
+ never fake a packet we cannot encode.
+
+ Hooks ran the property tests on every
+ save: tti round-trip, Hamming, widths.
+
+ See /.kiro in the repository.
+
+ 3/3   PRESS 1 0 0 FOR INDEX
+
+ INDEX     START     WHY       TEST

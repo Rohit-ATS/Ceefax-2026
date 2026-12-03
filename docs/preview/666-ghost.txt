@@ -1,0 +1,25 @@
+ P666  EFAX  666  Thu 03 Dec  13:51/34
+
+  GHOST PACKETS
+
+ A decoder keeps what it last received
+ until a new packet overwrites it. Lose
+ signal mid-page and the ghost of the
+ page stays on the glass, half-replaced.
+
+ That is what you are watching now.
+
+ ROW 3     DROPPED
+ ROW 7     DROPPED
+ PARITY    FAILING
+ HAMMING   UNCORRECTABLE
+
+ The rot you see is modelled, not drawn:
+ cells are discarded before rasterising,
+ as a failing decoder really loses them.
+
+  WE NEVER LEFT. YOU STOPPED WATCHING.
+
+
+ 2/3   PRESS REVEAL FOR THE HIDDEN ROW
+ ESCAPE    BACK      TEST      ABOUT

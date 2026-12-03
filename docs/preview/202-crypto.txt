@@ -1,0 +1,25 @@
+ P202  CEEFAX  202  Thu 03 Dec  13:51/34
+  DIGITAL ASSETS
+
+
+ NAME          VALUE       CHANGE
+ BITCOIN           94,230   +2.41%
+
+ ETHEREUM           3,281   -0.88%
+
+ SOLANA            214.70   +4.12%
+
+
+
+
+
+
+
+
+
+
+
+ Source: CoinGecko
+
+
+ MARKETS   NEWS      WEATHER   INDEX

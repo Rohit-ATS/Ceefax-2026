@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.preview/
+.wrangler/
+.dev.vars
+*.local
+.DS_Store
+
+# NOTE: /.kiro is deliberately NOT ignored. It is the record of how this
+# project was specified and built, and the hackathon rules require it to be
+# present in the repository.

@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "name": "Verify teletext invariants",
+  "description": "The renderer and the codecs are the two places where a silent one-column or one-bit error looks almost right, which is worse than looking wrong. Whenever either is touched, re-run the property-based suite and check the change against the authenticity reference rather than against taste.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "src/mode7/*.ts",
+      "worker/*.ts"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A file in the Mode 7 pipeline or the Worker was just edited.\n\n1. Run `npm run typecheck` and `npm test`. If anything fails, fix it before going further.\n2. Re-read #[[file:.kiro/steering/teletext-authenticity.md]] and check the edited code against it specifically for: set-at vs set-after classification, the hold-mosaic reset rules, the 3/3/4 sixel bands, the 0x40-0x5F alphanumeric window inside mosaic mode, and odd parity on text bytes.\n3. If the edit touched a codec, confirm the round-trip property tests still cover it. If a new encode or decode path was added without a matching property test, write one.\n4. Report only what is actually wrong. If the edit is correct, say so in one line and stop."
+  }
+}

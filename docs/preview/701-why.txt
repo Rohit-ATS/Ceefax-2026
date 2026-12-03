@@ -1,0 +1,25 @@
+ P700  CEEFAX  700  Thu 03 Dec  13:51/34
+  WHY IT MATTERS
+
+ A modern news homepage costs 3-6 MB and
+ needs a browser from the last 4 years.
+
+ A teletext page costs 1,000 bytes.
+
+ That difference is not nostalgia, it is
+ reach. Teletext is:
+
+ LOW BANDWIDTH   1kB per page, no images
+ BROADCAST       one signal, any number
+                of receivers, no uplink
+ OFFLINE         the carousel keeps
+                cycling with no network
+ ACCESSIBLE      a literal text grid,
+                read aloud losslessly
+ UNBLOCKABLE     no DNS, no TLS, no
+                account, nothing to take
+
+ Blackouts. Disasters. Censorship.
+
+ 2/3   NEXT: HOW IT WAS BUILT
+ INDEX     KIRO      BACK      TEST

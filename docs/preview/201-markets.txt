@@ -1,0 +1,25 @@
+ P201  CEEFAX  201  Thu 03 Dec  13:51/34
+  MARKETS
+
+
+ NAME          VALUE       CHANGE
+ FTSE 100           8,241   +0.62%
+
+ S&P 500            5,918   -1.21%
+
+ NIKKEI            39,123   +0.18%
+
+ GBP/USD             1.27   -0.34%
+
+ GOLD               2,655   +1.95%
+
+
+
+
+
+
+
+ Source: exchangerate.host
+
+
+ CRYPTO    NEWS      WEATHER   INDEX

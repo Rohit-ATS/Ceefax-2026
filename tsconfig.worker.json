@@ -1,0 +1,24 @@
+{
+  "comment": "The Worker. Cloudflare globals, no DOM: the two type sets disagree about Response, and mixing them hides real errors in both. Only the DOM-free half of src is in scope here, which is also a standing check that the page builders never acquire a browser dependency.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "types": ["@cloudflare/workers-types"]
+  },
+  "include": [
+    "worker",
+    "src/mode7/level1.ts",
+    "src/mode7/markup.ts",
+    "src/pages/common.ts",
+    "src/pages/live.ts"
+  ]
+}
