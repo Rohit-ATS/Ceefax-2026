@@ -28,14 +28,13 @@
   // viewer request never waits on a model.
   "triggers": { "crons": ["*/10 * * * *"] },
 
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
 
   // Optional: a KV namespace to cache the generated service between cycles.
   // Create one, then uncomment and paste the id:
   //
   //   npx wrangler kv namespace create CEEFAX_CACHE
   //
-  // "kv_namespaces": [
-  //   { "binding": "CEEFAX_CACHE", "id": "<paste the id here>" }
-  // ]
-}
+  "kv_namespaces": [
+    { "binding": "CEEFAX_CACHE", "id": "977f64206e244bb2b15e8034780f8c5a" }
+]}
