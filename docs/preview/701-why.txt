@@ -1,4 +1,4 @@
- P700  CEEFAX  700  Thu 03 Dec  13:51/34
+ P700  CEEFAX  700  Thu 03 Dec  14:11/50
   WHY IT MATTERS
 
  A modern news homepage costs 3-6 MB and

@@ -1,4 +1,4 @@
- P301  CEEFAX  301  Thu 03 Dec  13:51/34
+ P301  CEEFAX  301  Thu 03 Dec  14:11/50
   WEATHER
 
 
