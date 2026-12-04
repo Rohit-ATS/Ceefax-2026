@@ -215,6 +215,140 @@ description and tags to paste into YouTube are in [docs/VIDEO.md](docs/VIDEO.md)
 
 ---
 
+## Field: "Explain how your project meets the main technology requirement"
+
+Paste the block between the rules. Every count in it is checkable by
+`find .kiro -type f`, which returns 27.
+
+---
+
+Nullwave was specified and built in Kiro. `/.kiro` is in the repository root
+and is not gitignored: **6 steering documents, 4 specs, 5 agent hooks, 3
+custom agents and an MCP configuration — 27 files.** The full write-up is in
+`docs/KIRO.md`.
+
+**Steering — `.kiro/steering/`, 6 documents.**
+Three load on every interaction (`inclusion: always`): `product.md` (what the
+project must never become), `tech.md` (the stack and the layering rules),
+`structure.md` (repository conventions).
+
+Three load only when a matching file is open (`inclusion: fileMatch`), and
+those are the ones that earned their keep:
+
+* `skin-format.md` → `src/{skin,core}/**|tools/make-skin.ts`
+* `preset-language.md` → `src/milkdrop/**|worker/**`
+* `testing.md` → `tests/**|src/milkdrop/compose.ts`
+
+They carry the rules an assistant gets wrong **by default, because the
+default is sensible and these formats are not**: division by zero yields zero
+rather than erroring; audio bands normalise to ≈1.0 rather than 0–1; the
+fourth byte of a 32-bit skin bitmap is zero and is *not* alpha. Each rule is
+written with its symptom attached, because the symptom is the part you need —
+get the band convention wrong and there is no error, there is a still image.
+Attaching those to a `fileMatchPattern` means they arrive with the file
+instead of being re-explained, which is the difference between a correct
+engine and a plausible one.
+
+**Specs — `.kiro/specs/`, 4 features × 3 documents.**
+`skin-engine`, `milkdrop-engine`, `audio-engine`, `preset-composer`, each in
+requirements → design → tasks form with EARS acceptance criteria. Every
+design opens with a **named risk** and justifies its decisions against it,
+rejected alternatives included.
+
+These are not documentation written afterwards. **The test suite cites them
+by path**, because the named risk is the reason those tests exist:
+
+> The named risk in `.kiro/specs/skin-engine/design.md` is a control that
+> LOOKS right and is clickable two pixels to the left.
+> — `tests/layout.test.ts`
+
+> The named risk in `.kiro/specs/milkdrop-engine/design.md` is that a
+> plausible-looking evaluator silently disagrees with MilkDrop on edge cases.
+> — `tests/expr.test.ts`
+
+**Agent hooks — `.kiro/hooks/`, 5.**
+Each guards one class of silent failure, and each fires on a real trigger:
+
+| Hook | Fires on | Guards |
+|---|---|---|
+| `sprite-atlas-guard` | edit to `src/skin/sprites.ts` | the atlas is used in both directions — to cut sprites out of a downloaded skin and to draw them into the generated one |
+| `preset-semantics-guard` | edit to `src/milkdrop/{expr,preset,compose}.ts` | the ns-eel edge cases whose failures are a black frame |
+| `no-borrowed-assets` | any file created | the no-borrowed-assets claim, plus the zero-dependency rule |
+| `spec-drift` | edit to `.kiro/specs/**/*.md` | a spec that confidently describes an older version of the code |
+| `claims-audit` | edit to `README.md`, `SUBMISSION.md`, `BLOG.md`, `docs/*.md` | every published number being reproducible by a command |
+
+The atlas guard refuses to let a passing test count as evidence about layout:
+
+> Run `npm run make:shots`, then read the PNGs and describe what you actually
+> see. Do not report success from the tests alone — every layout bug in this
+> project was invisible to the tests and obvious in the screenshot.
+
+The claims audit exists because of a real failure: a "19 kB gzipped" figure
+was once published here that covered JavaScript only, against a real total of
+24.0 kB. The hook names that mistake so it cannot repeat — and it caught a
+second one on submission day, a claim that the repository contains "no image
+files" when it ships 20 generated screenshots. The true claim is that no
+image is an *input*. That correction is in the commit history.
+
+**Custom agents — `.kiro/agents/`, 3.**
+Each is a working posture with a narrow tool set and a scoped resource list,
+not a persona:
+
+* **`format-archaeologist`** — reads undocumented binary formats as they
+  actually occur rather than as a specification would describe them. Scoped
+  to `src/core/bitmap.ts`, `src/core/zip.ts`, `src/skin/sprites.ts`. Its rule:
+  *a format with no specification has no invalid files, only files some
+  readers rejected.*
+* **`preset-wright`** — writes and audits ns-eel equations against the house
+  grammar and the ≈1.0 band convention. Rejects rather than repairs: a line
+  referencing an unknown register is discarded with the reason recorded, and
+  the reason is the interesting output.
+* **`pixel-inspector`** — the only part of the project that looks at the
+  output. Renders the real interface headlessly to PNG and describes what it
+  sees. Its rule: *if you cannot describe it, you have not looked.*
+
+**MCP — `.kiro/settings/mcp.json`, 3 servers.**
+`fetch` (reading archived format notes during design), `filesystem`, and
+`git`. The auto-approve lists are the deliberate part: **reads are
+auto-approved and writes are not.** `filesystem` auto-approves `read_file`,
+`list_directory` and `search_files` but prompts on writes, so a spec-driven
+run cannot quietly rewrite the sprite atlas. `git` auto-approves `git_status`,
+`git_diff`, `git_log` and `git_show` — which the `spec-drift` and
+`claims-audit` hooks need in order to tell spec-wrong from code-wrong — but
+never `commit` or `push`.
+
+**Property-based testing.**
+Specified in `.kiro/steering/testing.md`, implemented in
+`tests/properties.test.ts`: **12 properties at 300–500 runs each**, over
+arbitrary ASCII and a deliberately poisoned register file. The central
+invariant is that a compiled program returns a **finite double for any
+register contents**, with NaN and both infinities written into the registers
+before every run. That immediately showed that guarding every variable
+*write* was not enough, because the register file is shared mutable state —
+so every *read* is guarded too. Written as "handle NaN properly", it would
+have been a passing test and a false claim.
+
+It also caught a bug on submission day that nobody would have thought to
+look for. The property failed on roughly one run in three with the
+counterexample `"__proto__"`. The compiler's lookup tables for functions and
+constants were object literals, so `CONSTANTS['__proto__']` returned
+`Object.prototype` rather than undefined — and a preset containing that one
+word compiled to a program returning an **object** where every caller expects
+a double. `finite()` could not help, because `Number.isFinite` says nothing
+useful about an object. `__proto__(1)` was worse: the lookup succeeded,
+`.arity` was undefined, and destructuring it threw a `TypeError`, breaking
+the compiler's promise that every malformed input raises `ExprError` and
+nothing else. Preset text is untrusted by design — files a user drops in, and
+equations a language model wrote — so this was reachable. Both tables are now
+`Map`s, which have no prototype chain to inherit through, and
+`tests/expr.test.ts` pins it for `__proto__`, `constructor`, `toString`,
+`valueOf` and `hasOwnProperty`. 71 tests pass in total.
+
+**Powers:** not used. Everything above is specs, steering, hooks, custom
+agents, MCP and property-based testing.
+
+---
+
 ## Field: Kiroween category
 
 Nullwave is a **resurrection**: two file formats whose software is gone,
@@ -274,8 +408,8 @@ Every figure below is reproduced by the command next to it.
 
 | Claim | Command | Value |
 |---|---|---|
-| Tests | `npm test` | 68 passing |
-| Bundle, gzipped | `npm run build` | 34.2 kB total |
+| Tests | `npm test` | 71 passing |
+| Bundle, gzipped | `npm run build` | 34.3 kB total |
 | Runtime dependencies | `cat package.json` | 0 |
 | Generated skin | `npm run make:skin` | 12.8 kB `.wsz` from 582.8 kB of bitmaps |
 | Round trip | `npm run make:skin` | 13 sheets, 24 colours, 0 warnings |

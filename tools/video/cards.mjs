@@ -24,10 +24,19 @@ const SHELL = (title, sub, body) => `<!doctype html><html><head><meta charset="u
 <footer>nullwave 2.91 &nbsp;&middot;&nbsp; kiroween 2026</footer></body></html>`;
 
 /* ---- card 1: the real test run ---------------------------------------- */
-const test = readFileSync('out-test.txt', 'utf8').trimEnd().split(NL)
+// Vitest's RUN banner prints the absolute working directory, which on most
+// machines carries the user's name. This card goes into a published video,
+// so the banner is dropped here rather than by remembering to do it by hand
+// -- it has come back once already.
+const raw = readFileSync('out-test.txt', 'utf8').trimEnd().split(NL)
+  .filter((l) => !/\sRUN\s/.test(l));
+if (raw.some((l) => /[A-Za-z]:[\\/]|\/home\/|\/Users\//.test(l))) {
+  throw new Error('a local filesystem path survived into the test card');
+}
+const test = raw
   .map((l) => esc(l)
     .replace(/\u2713/g, '<span class="ok">\u2713</span>')
-    .replace(/(68 passed|4 passed)/g, '<span class="hi">$1</span>')
+    .replace(/(71 passed|4 passed)/g, '<span class="hi">$1</span>')
     .replace(/(\(\d+ tests?\)|\d+ms|\d+\.\d+s)/g, '<span class="dim">$1</span>'))
   .join(NL);
 
@@ -78,7 +87,7 @@ const kiro = '<div class="cols">' + [
 ].join('') + '</div>';
 
 const cards = [
-  ['01-tests',    'Verification', '68 tests, all passing', '<pre>' + test + '</pre>'],
+  ['01-tests',    'Verification', '71 tests, all passing', '<pre>' + test + '</pre>'],
   ['02-property', 'The property that found the bug',
                   'Poison the registers, then demand a finite result', '<pre>' + code + '</pre>'],
   ['03-kiro',     'Spec-driven', 'The .kiro record, in the repository', kiro],

@@ -104,7 +104,7 @@ A preset appears and starts running.
 
 ## 1:40–2:20 — Why it's built this way
 
-**On screen:** cut to the terminal. Run `npm test`. Let 68 pass on camera.
+**On screen:** cut to the terminal. Run `npm test`. Let 71 pass on camera.
 
 > "Nothing in this project crashes. The bugs are a black frame, a skin loaded
 > upside down, a control that looks right and is clickable two pixels to the
@@ -155,6 +155,6 @@ a URL card — the last thing the judge should see is the thing working.
 - [ ] Public or unlisted on YouTube, **not** private
 - [ ] Audio levels: the voice over the synthesised track, not under it
 - [ ] The downloaded third-party skin loading is clearly visible
-- [ ] 68 tests passing is legible on screen
+- [ ] 71 tests passing is legible on screen
 - [ ] No API keys, tokens or personal paths visible in the terminal
 - [ ] Title: `Nullwave 2.91 — real .wsz skins and .milk presets, zero dependencies`

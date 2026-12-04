@@ -202,7 +202,27 @@ type Fn = (args: number[], rand: () => number) => number;
  * replayed frame-for-frame in a test. Non-determinism in a renderer is a
  * debugging tax you pay forever.
  */
-const FUNCTIONS: Record<string, { arity: [number, number]; fn: Fn }> = {
+interface FnDef { arity: [number, number]; fn: Fn }
+
+/*
+ * These two tables are looked up with identifiers taken straight out of
+ * untrusted preset text, so they are Maps and not object literals.
+ *
+ * As plain objects, `FUNCTIONS['__proto__']` returns Object.prototype rather
+ * than undefined, and so do `constructor`, `toString` and `valueOf`. A preset
+ * containing the single word `__proto__` then compiled to a program returning
+ * an OBJECT where every caller expects a double -- straight through `finite()`,
+ * which tests `Number.isFinite` and therefore says nothing about it -- and on
+ * to a GPU uniform. `__proto__(1)` was worse: the lookup succeeded, `.arity`
+ * was undefined, and destructuring it threw a TypeError rather than the
+ * ExprError the compiler promises for every malformed input.
+ *
+ * A Map has no prototype chain to inherit through, so the whole class of bug
+ * is gone rather than guarded at each call site. Found by the property test
+ * in tests/properties.test.ts, which generates arbitrary ASCII; it reached
+ * `__proto__` on about one run in three.
+ */
+const FUNCTION_TABLE: Record<string, FnDef> = {
   sin: { arity: [1, 1], fn: (a) => Math.sin(a[0]!) },
   cos: { arity: [1, 1], fn: (a) => Math.cos(a[0]!) },
   tan: { arity: [1, 1], fn: (a) => Math.tan(a[0]!) },
@@ -244,13 +264,15 @@ const FUNCTIONS: Record<string, { arity: [number, number]; fn: Fn }> = {
   if: { arity: [3, 3], fn: (a) => (a[0]! !== 0 ? a[1]! : a[2]!) },
 };
 
-export const FUNCTION_NAMES: readonly string[] = Object.keys(FUNCTIONS);
+const FUNCTIONS = new Map<string, FnDef>(Object.entries(FUNCTION_TABLE));
+
+export const FUNCTION_NAMES: readonly string[] = [...FUNCTIONS.keys()];
 
 /** Constants a preset may reference without assigning them. */
-const CONSTANTS: Record<string, number> = {
-  pi: Math.PI,
-  e: Math.E,
-};
+const CONSTANTS = new Map<string, number>([
+  ['pi', Math.PI],
+  ['e', Math.E],
+]);
 
 /* -------------------------------------------------------------------------- */
 /* Parser and compiler                                                        */
@@ -464,7 +486,7 @@ export function compile(source: string, registers: Registers): Program {
         }
         expect(')');
 
-        const def = FUNCTIONS[name];
+        const def = FUNCTIONS.get(name);
         if (!def) throw new ExprError(`unknown function ${name}()`);
         const [lo, hi] = def.arity;
         if (args.length < lo || args.length > hi) {
@@ -489,7 +511,7 @@ export function compile(source: string, registers: Registers): Program {
         };
       }
 
-      const constant = CONSTANTS[name];
+      const constant = CONSTANTS.get(name);
       if (constant !== undefined) return () => constant;
 
       referenced.add(name);

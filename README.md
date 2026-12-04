@@ -59,7 +59,7 @@ npm run dev          # http://localhost:5173
 ```
 
 ```bash
-npm test             # 68 tests
+npm test             # 71 tests
 npm run typecheck    # both tsconfigs, strict
 npm run build
 npm run make:skin    # writes docs/skins/nullwave-classic.wsz, then re-reads it
@@ -80,12 +80,12 @@ Or press **nothing at all** — the tour runs itself.
 
 | Claim | Command | Value |
 |---|---|---|
-| Tests | `npm test` | 68 passing, 4 files |
+| Tests | `npm test` | 71 passing, 4 files |
 | ↳ expression compiler | | 24 |
 | ↳ layout | | 19 |
 | ↳ composer | | 13 |
 | ↳ properties (fast-check) | | 12 |
-| Bundle, gzipped | `npm run build` | **34.2 kB** total: 30.96 JS + 1.93 HTML + 1.28 CSS |
+| Bundle, gzipped | `npm run build` | **34.3 kB** total: 31.06 JS + 1.93 HTML + 1.28 CSS |
 | Bundle, raw | | 95.8 kB |
 | Runtime dependencies | `cat package.json` | **0** |
 | Generated skin | `npm run make:skin` | 12.8 kB `.wsz` from 582.8 kB of bitmaps |

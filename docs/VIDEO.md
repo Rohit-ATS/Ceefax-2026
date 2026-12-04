@@ -89,7 +89,7 @@ Playwright), `node cards.mjs` (renders the evidence stills), and
 | 0:47–1:05 | Player chrome, preset changes |
 | 1:05–1:35 | Preset cycling; the mesh reacting to the track |
 | 1:35–1:47 | A phrase typed into the composer, and the preset it returns |
-| 1:47–2:06 | Real `npm test` output — 68 passing |
+| 1:47–2:06 | Real `npm test` output — 71 passing |
 | 2:06–2:19 | The poisoned-register property from `tests/properties.test.ts` |
 | 2:19–2:30 | The `.kiro` directory listing |
 | 2:30–2:42 | Back to the live app |

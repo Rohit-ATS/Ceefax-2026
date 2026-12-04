@@ -190,3 +190,44 @@ describe('a real preset fragment', () => {
     expect([...program.assigned].sort()).toEqual(['decay', 'q1', 'rot', 'zoom']);
   });
 });
+
+describe('identifiers that collide with Object.prototype', () => {
+  /*
+   * Found by the property test, not by anyone thinking of it. The lookup
+   * tables for functions and constants used to be object literals, so a
+   * preset containing the word `__proto__` compiled to a program returning
+   * Object.prototype -- an object, where every caller expects a double, and
+   * `finite()` cannot help because Number.isFinite says nothing useful about
+   * an object. Preset text is untrusted by design: files a user drops in,
+   * and equations a language model wrote.
+   */
+  const POISON = ['__proto__', 'constructor', 'toString', 'valueOf', 'hasOwnProperty'];
+
+  it('reads as an ordinary register, not as an inherited property', () => {
+    for (const name of POISON) {
+      const regs = new Registers();
+      const out = compile(name, regs).run(regs.values);
+      expect(Number.isFinite(out), `${name} returned a non-number`).toBe(true);
+      expect(out).toBe(0);
+    }
+  });
+
+  it('is assignable like any other register', () => {
+    for (const name of POISON) {
+      const regs = new Registers();
+      const program = compile(`${name} = 3; ${name} * 2`, regs);
+      expect(program.run(regs.values), `${name} did not round-trip`).toBe(6);
+    }
+  });
+
+  it('called as a function throws ExprError, not a TypeError', () => {
+    for (const name of POISON) {
+      // The old failure was worse than a wrong value: the lookup succeeded,
+      // `.arity` was undefined, and destructuring it threw a TypeError --
+      // breaking the compiler's promise that every malformed input raises
+      // ExprError and nothing else.
+      expect(() => compile(`${name}(1)`, new Registers()), name)
+        .toThrowError(ExprError);
+    }
+  });
+});

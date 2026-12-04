@@ -1,11 +1,13 @@
 {
   "enabled": true,
   "name": "No borrowed assets",
-  "description": "The project's central claim is that every pixel and every sample is generated from source in this repository. One committed PNG makes the README false. Runs on any new file.",
+  "description": "The project's central claim is that no image and no sample is an INPUT: every pixel and every sample is generated from source here. A committed image that is not build output makes the README false. Runs on any new file.",
   "version": "1",
   "when": {
     "type": "fileCreated",
-    "patterns": ["**/*"]
+    "patterns": [
+      "**/*"
+    ]
   },
   "then": {
     "type": "askAgent",
