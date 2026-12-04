@@ -224,8 +224,21 @@ Paste the block between the rules. Every count in it is checkable by
 
 Nullwave was specified and built in Kiro. `/.kiro` is in the repository root
 and is not gitignored: **6 steering documents, 4 specs, 5 agent hooks, 3
-custom agents and an MCP configuration — 27 files.** The full write-up is in
-`docs/KIRO.md`.
+custom agents and an MCP configuration — 27 files**, which `find .kiro -type f`
+confirms. The full write-up is in `docs/KIRO.md`.
+
+Taking each product in turn:
+
+| Product | Used | Where |
+|---|---|---|
+| Kiro IDE / spec-driven workflow | Yes | The whole project; requirements → design → tasks before code |
+| Steering | Yes, 6 docs | `.kiro/steering/` — 3 `always`, 3 `fileMatch` |
+| Specs | Yes, 4 × 3 docs | `.kiro/specs/` — cited **by path** from the test suite |
+| Agent hooks | Yes, 5 | `.kiro/hooks/*.kiro.hook` |
+| Custom agents | Yes, 3 | `.kiro/agents/*.json` |
+| MCP | Yes, 3 servers | `.kiro/settings/mcp.json` |
+| Property-based testing | Yes, 12 properties | `tests/properties.test.ts`, specified in steering |
+| Powers | **No** | Not used; everything above is the honest list |
 
 **Steering — `.kiro/steering/`, 6 documents.**
 Three load on every interaction (`inclusion: always`): `product.md` (what the
