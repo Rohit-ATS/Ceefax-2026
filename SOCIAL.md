@@ -72,129 +72,93 @@ Attach: `docs/shots/stacked.png`
 
 ## LinkedIn
 
-Lead with the invisible-skin bug. It is the one detail in this project that
-lands on someone who has never heard of Winamp, because every engineer has
-shipped a change that broke nothing and fixed nothing visible.
+A launch post: what you built, what is good about it, where to try it. The
+hashtag is the first line — competition rule — and the first two lines are
+the whole post until someone taps "see more", so they have to earn the tap.
 
-Two rules this post is built around:
-
-* **The hashtag is the first line.** Competition rule.
-* **The first two lines are the whole post** until someone taps "see more".
-  Everything before the fold has to earn the tap.
+One line in it is not optional. You claim no affiliation with Winamp or
+Nullsoft in the README, in the app's colophon and in the Devpost entry, so
+the claim has to be in the post that reaches the most people too.
 
 ### Post
 
 > #KiroweenHackathon26
 >
-> I changed one line of code and my entire app went invisible.
+> I rebuilt Winamp.
 >
-> No error. No warning. The window rendered at exactly the right size, in
-> exactly the right place, and you could see straight through it.
+> Not a lookalike — it opens the real files.
 >
-> The line was this:
+> Drag a .wsz skin from 2001 onto the window and it loads. Drag a .milk
+> MilkDrop preset on and it runs: the equations get lexed, parsed, compiled
+> and executed across a 48×36 warp mesh, sixty times a second.
 >
-> a = bytes[o + 3]
+> It's called Nullwave. It runs in a browser tab. [LINK]
 >
-> A 32-bit bitmap has four bytes per pixel. Blue, green, red, and a fourth
-> one. Obviously the fourth one is alpha.
+> Three things I'm proud of.
 >
-> It isn't.
+> Zero runtime dependencies. The BMP decoder, the ZIP reader, the expression
+> compiler and the synthesiser are all written in the repository. A project
+> whose entire claim is that it reads the real format can't outsource reading
+> the real format.
 >
-> In Winamp skins from 1999 that byte is almost always zero. It's padding.
-> The authoring tools of the era wrote 32-bit BMPs and left it alone, because
-> the header format has no alpha channel and nobody was reading it as one.
-> Honour it and every pixel in the skin becomes fully transparent.
+> Nothing in it is borrowed. The skin is painted from source at build time
+> and written out as a genuine 12.8 kB .wsz, then loaded back through the
+> same reader a stranger's skin goes through. The 67-glyph bitmap font is
+> hand-cut as '#' and '.' strings. The music is synthesised in the browser.
+> The eight presets were written for this.
 >
-> I spent this hackathon rebuilding a 1998 media player. Not the look of it —
-> the file formats underneath. Winamp skins and MilkDrop presets. People made
-> hundreds of thousands of both, and they're sitting on hard drives right now
-> with nothing left that opens them.
+> The whole thing is 34 kB gzipped.
 >
-> Neither format was ever specified. There's no document anywhere. What
-> exists is the files people actually made between 1998 and 2005, with every
-> accident of the tools of that era baked in.
+> You can also just describe a preset. Type "a slow underwater drift, deep
+> and cold" and it writes one, compiles it with the same code the renderer
+> uses, and runs it. No API key, no account, no network — there's a
+> deterministic composer that does it in the browser.
 >
-> But the thing I'll take to the next project isn't about bitmaps.
+> Built with Kiro for Kiroween. MIT licensed, source in the comments.
 >
-> Nothing in this codebase crashes.
->
-> The bugs are a black frame. A skin loaded upside down. A control that looks
-> right and is clickable two pixels to the left. A visualiser that renders a
-> still image instead of moving.
->
-> Not one of them produces a stack trace. Three of the four look like a
-> design decision.
->
-> I had STEREO rendering as STEREC for a full day and walked straight past
-> it, because six glyphs at five pixels is thirty and the cell was
-> twenty-nine — and the result still looks like a word.
->
-> If your bugs announce themselves, you can write the tests afterwards.
->
-> If your bugs are invisible, you have to decide how you'll see a failure
-> before you write the code, because you won't be able to tell when you
-> needed it.
->
-> So the renderer is a pure function. State in, pixels out, no clock and no
-> DOM. A script renders the real interface to a PNG with no browser running,
-> and then I open the file and look at it.
->
-> Every layout bug in this project was found that way. Not one of them would
-> have been caught by a unit test.
->
-> There's no substitute for looking.
->
-> Built with Kiro. MIT, zero runtime dependencies, 34 kB.
+> Not affiliated with Winamp or Nullsoft. It's an independent
+> reimplementation of two file formats that outlived their software.
 
 ### Shorter version
 
-Use this one if the long post feels like too much for your feed. Same hook,
-no second act.
-
 > #KiroweenHackathon26
 >
-> I changed one line of code and my entire app went invisible.
+> I rebuilt Winamp.
 >
-> No error. No warning. The window rendered at exactly the right size, in
-> exactly the right place, and you could see straight through it.
+> Not a lookalike — it opens the real files. Drag a .wsz skin from 2001 onto
+> the window and it loads. Drag a .milk MilkDrop preset on and its equations
+> get compiled and run across a warp mesh, sixty times a second.
 >
-> A 32-bit bitmap has four bytes per pixel: blue, green, red, and a fourth
-> one. Obviously the fourth one is alpha.
+> Zero runtime dependencies — the BMP decoder, the ZIP reader and the
+> expression compiler are all written in the repo. Nothing in it is borrowed:
+> the skin is generated, the font is hand-cut, the music is synthesised. The
+> whole thing is 34 kB.
 >
-> It isn't. In Winamp skins from 1999 that byte is padding, and it's almost
-> always zero. Honour it as alpha and every pixel goes fully transparent.
+> It's called Nullwave and it runs in a browser tab. MIT, built with Kiro.
 >
-> I spent this hackathon rebuilding a 1998 media player from its file formats
-> up — real .wsz skins, real .milk MilkDrop presets, zero runtime
-> dependencies, nothing borrowed.
+> Not affiliated with Winamp or Nullsoft — it's an independent
+> reimplementation of the file formats.
 >
-> The lesson wasn't about bitmaps. Nothing in this codebase crashes. The bugs
-> are a black frame, a skin upside down, a control that's clickable two
-> pixels to the left. No stack traces, and most of them look deliberate.
->
-> If your bugs are invisible, you have to decide how you'll see a failure
-> before you write the code. You won't be able to tell when you needed it.
->
-> Built with Kiro. MIT, 34 kB.
+> [LINK]
 
 ### Posting notes
 
-These are about reach, not copy, and they matter at least as much:
+Reach is decided here more than in the wording:
 
 * **Upload `nullwave-demo.mp4` natively.** Do not post a YouTube link as the
-  media — LinkedIn is widely reported to suppress posts whose main payload
-  sends people off-platform, and it pushes native video hard. The YouTube URL
-  belongs in the Devpost form, not in this post.
-* **Put the repo link in the first comment**, not the post body, for the same
-  reason. Then edit the post to say "link in the comments" if you like.
-* **Answer every comment in the first hour.** Replies are the single
-  strongest signal you control.
-* Post Tuesday–Thursday morning in your own timezone, not at night.
+  media. LinkedIn is widely reported to suppress posts whose payload sends
+  people off-platform, and it pushes native video hard. The YouTube URL
+  belongs in the Devpost form.
+* **Repo link in the first comment**, same reason. The post says "source in
+  the comments", so put it there within a minute of posting.
+* **Answer every comment in the first hour.** Replies are the strongest
+  signal you actually control.
+* Post Tuesday–Thursday morning in your own timezone.
 
-One honest caveat: copy is the part you control, but reach on LinkedIn is
-mostly a function of who already follows you and who engages in the first
-hour. A good post in a small network does not out-perform a mediocre post in
-a large one. Send it to a handful of people who will actually reply.
+One honest caveat: the copy is the part you control, the reach mostly isn't.
+A good post in a small network doesn't beat a mediocre one in a large
+network. Send it directly to a dozen people who will actually reply — that
+does more than any rewrite.
 
 ---
 
