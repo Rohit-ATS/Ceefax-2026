@@ -42,9 +42,12 @@ get a preset that runs. It will use Claude if a key is bound, Workers AI if
 that binding exists, and a seeded deterministic generator if neither. **No key
 is required**; the site works as pure static files.
 
-**No borrowed assets.** The repository contains no image files and no audio
-files. The skin is generated, the 67-glyph font is hand-cut as `'#'`/`'.'`
-strings, the music is synthesised, the eight presets were written here.
+**No borrowed assets.** No image and no audio file is an *input* to this
+project. The skin is generated, the 67-glyph font is hand-cut as `'#'`/`'.'`
+strings, the music is synthesised, the eight presets were written here. The
+only images in the repository are the PNGs under `docs/shots/`, which
+`npm run make:shots` renders from the generated skin and which nothing at
+runtime reads.
 
 ---
 

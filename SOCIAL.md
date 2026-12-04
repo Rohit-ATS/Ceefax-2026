@@ -12,7 +12,7 @@ Social Blitz prize — not at the end, not in a reply.
 > I rebuilt a 1998 media player from the file formats up.
 >
 > It loads real .wsz skins and runs real .milk MilkDrop presets. Zero runtime
-> dependencies. No image files and no audio files in the repo — the skin is
+> dependencies. No borrowed art and no audio file in the repo — the skin is
 > generated, the font is hand-cut, the music is synthesised.
 >
 > [LINK]
@@ -88,7 +88,7 @@ Attach: `docs/shots/stacked.png`
 > Nullwave reads both. TypeScript, zero runtime dependencies — the BMP codec,
 > the ZIP reader, the expression compiler and the synthesiser are all written
 > from scratch, because a project whose claim is that it reads the real format
-> can't outsource reading the real format. No image files and no audio files
+> can't outsource reading the real format. No borrowed art and no audio file
 > in the repository: the skin is generated at build time, the 67-glyph font is
 > hand-cut, the music is synthesised.
 >

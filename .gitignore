@@ -24,3 +24,8 @@ dist/
 *.mp4
 *.webm
 *.mov
+
+# Submission artifacts, generated from the live site by tools/video/.
+# They are outputs, like nullwave-demo.mp4, and they are uploaded to Devpost
+# from disk rather than served from here.
+gallery/

@@ -41,8 +41,9 @@ change is wrong, not the rule.
    generated to satisfy the same atlas that reads a downloaded one. There is
    no privileged internal rendering path.
 5. **Never ship art or audio we did not generate.** The skin is drawn from
-   source, the music is synthesised, the presets are written here. The
-   repository contains no image files and no media files.
+   source, the music is synthesised, the presets are written here. No image
+   and no audio file is an input: the repository's only images are the
+   screenshots `npm run make:shots` renders, and no audio file ships at all.
 6. **It works with nothing configured.** No API key, no server, no network.
    Anything that needs those is an addition, never a prerequisite.
 

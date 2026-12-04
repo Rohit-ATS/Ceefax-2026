@@ -139,7 +139,9 @@ skin has to be generated from source.
 3. The build SHALL read that archive **back through the same loader a
    downloaded skin uses** and SHALL assert 13 sheets, 24 colours and zero
    warnings.
-4. The repository SHALL contain no image files.
+4. The repository SHALL contain no image file that is an INPUT. Generated
+   screenshots under `docs/shots/` are permitted, because they are output of
+   `npm run make:shots` and nothing at runtime reads them.
 
 ## Non-functional
 

@@ -560,12 +560,15 @@ function makePledit(): Bitmap {
   chrome(0, 72, 125, 38);      // bottom left
   chrome(126, 72, 150, 38);    // bottom right
 
-  // Caption on the top tile.
-  p.text(30, 7, 'PLAYLIST', P.titleActive);
-
-  // Title bar variant.
+  // The caption belongs on the TITLE piece at y=21, not on the top tile at
+  // y=0. The top tile is repeated across the window to fill it, so a word
+  // painted there is painted again every 100 pixels: the bar reads
+  // "PLAYLIST PLAYLISTPLAYLIST PLAY". Real pledit.bmp sheets separate the
+  // two for exactly this reason, which is why the sprite table has both.
   p.gradientV(26, 21, 100, 20, P.chromeTop, P.chromeBottom);
   p.bevel(26, 21, 100, 20, P.light, P.dark);
+  const capW = Painter.textWidth('PLAYLIST');
+  p.text(26 + Math.floor((100 - capW) / 2), 28, 'PLAYLIST', P.titleActive);
 
   // Scroll thumb.
   chrome(52, 53, 8, 18);

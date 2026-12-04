@@ -26,7 +26,7 @@ import { MilkdropEngine, SILENCE, type AudioFrame } from './milkdrop/engine.js';
 import { parsePreset, type Preset } from './milkdrop/preset.js';
 import { composeDeterministic } from './milkdrop/compose.js';
 import { Skin } from './skin/skin.js';
-import { EQ, EQ_BANDS, MAIN_HEIGHT, MAIN_WIDTH, SHADE_HEIGHT } from './skin/sprites.js';
+import { EQ, EQ_BANDS, PLEDIT, MAIN_HEIGHT, MAIN_WIDTH, SHADE_HEIGHT } from './skin/sprites.js';
 import { browserInflate } from './core/zip.js';
 import { CanvasBlitter } from './ui/canvas.js';
 import {
@@ -694,10 +694,13 @@ function renderPlaylist(): void {
   // Chrome: top bar, then the list area, then the bottom plate.
   skin.draw(playlistBlitter, { sheet: 'pledit.bmp', x: 0, y: 0, w: 25, h: 20 }, 0, 0);
   for (let x = 25; x < MAIN_WIDTH - 25; x += 100) {
-    skin.draw(playlistBlitter, { sheet: 'pledit.bmp', x: 26, y: 0, w: 100, h: 20 }, x, 0);
+    skin.draw(playlistBlitter, PLEDIT.topTile, x, 0);
   }
   skin.draw(playlistBlitter, { sheet: 'pledit.bmp', x: 153, y: 0, w: 25, h: 20 }, MAIN_WIDTH - 25, 0);
-  skin.drawText(playlistBlitter, 90, 7, 'PLAYLIST', 10);
+  // The caption comes from the skin's own TITLE piece, centred over the
+  // tiling. Drawing our own text here instead would stamp our font over
+  // whatever a downloaded skin already painted into its title bar.
+  skin.draw(playlistBlitter, PLEDIT.titleBar, Math.floor((MAIN_WIDTH - PLEDIT.titleBar.w) / 2), 0);
 
   playlist.forEach((entry, i) => {
     const y = 26 + i * 13;

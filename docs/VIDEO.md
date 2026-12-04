@@ -31,7 +31,7 @@ are sitting on hard drives with nothing left that opens them.
 
 Nullwave reads both. TypeScript, zero runtime dependencies — the BMP codec, the
 ZIP reader, the ns-eel compiler and the synthesiser are all written from
-scratch. There is no image file and no audio file in the repository: the skin is
+scratch. No borrowed art and no audio file is in the repository: the skin is
 generated at build time, the 67-glyph font is hand-cut, the music is synthesised,
 and the eight presets were written for the project.
 

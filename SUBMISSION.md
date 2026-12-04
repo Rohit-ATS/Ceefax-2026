@@ -1,24 +1,36 @@
 # Nullwave 2.91 — Kiroween 2026 submission
 
-Paste-ready copy for the Devpost form. Replace the three bracketed URLs.
+Field-by-field copy for the Devpost form. Everything below is paste-ready;
+the only blanks are the three URLs at the end.
+
+**Before you paste anything, read the video rule.** Devpost's own wording on
+the form is *"Visibility: Set to public. Private, unlisted and
+password-protected videos aren't accepted."* Unlisted is **not** accepted —
+set the YouTube video to Public.
 
 ---
 
-## Project name
+## Field: Project name
 
-**Nullwave 2.91**
+```
+Nullwave 2.91
+```
 
-## Elevator pitch (200 characters)
+## Field: Elevator pitch (200 characters)
 
-> A skinnable player and MilkDrop visualiser rebuilt from the file formats up.
-> Loads real .wsz skins, runs real .milk presets, zero runtime dependencies,
-> and no borrowed pixel or sample.
+```
+A skinnable player and MilkDrop visualiser rebuilt from the file formats up. Loads real .wsz skins, runs real .milk presets, zero runtime dependencies, and no borrowed pixel or sample.
+```
 
 *(184 characters.)*
 
 ---
 
-## About the project
+## Field: Project Story — "About the project"
+
+Paste everything between the rules. It is Markdown, which the field accepts.
+
+---
 
 ### Inspiration
 
@@ -60,9 +72,11 @@ that runs. Claude if a key is bound, Workers AI if that binding exists, and a
 seeded deterministic generator if neither — so it works with no key, no
 account and no network.
 
-**Contains no borrowed assets at all.** No image files, no audio files. The
-skin is generated, the 67-glyph font is hand-cut as `'#'`/`'.'` strings, the
-music is synthesised, the eight presets were written here.
+**Contains no borrowed assets at all.** No image and no audio file is an
+*input*. The skin is generated, the 67-glyph font is hand-cut as `'#'`/`'.'`
+strings, the music is synthesised, the eight presets were written here. The
+repository's only images are the screenshots `npm run make:shots` renders
+from the generated skin, and no audio file ships at all.
 
 ### How I built it
 
@@ -127,10 +141,84 @@ and deliberately does not execute.
 
 ---
 
-## Built with
+## Field: Built with
 
-`typescript` `vite` `vitest` `fast-check` `webgl2` `web-audio-api`
-`cloudflare-workers` `kiro` `zero-dependencies`
+25 tags, which is the maximum the form allows. Paste them one at a time.
+
+```
+typescript
+javascript
+html5
+vite
+vitest
+fast-check
+webgl2
+webgl
+canvas
+web-audio-api
+dsp
+cloudflare-workers
+cloudflare
+workers-ai
+claude
+kiro
+zero-dependencies
+property-based-testing
+file-formats
+reverse-engineering
+bitmap
+zip
+audio-visualization
+winamp
+milkdrop
+```
+
+---
+
+## Field: "Try it out" links
+
+| Link | URL |
+|---|---|
+| Live app | `[APP URL]` |
+| Repository | `[REPO URL]` |
+
+---
+
+## Field: Image gallery
+
+Seven stills in `gallery/`, all 1200x800 — which is the 3:2 ratio the form
+asks for — and all well under the 5 MB limit. Upload them in this order; the
+first is the thumbnail.
+
+| # | File | Caption to paste |
+|---|---|---|
+| 1 | `1-player-and-visualiser.png` | The player and the visualiser, running. Every pixel of that window is painted by code at build time and read back out of a real `.wsz` archive. |
+| 2 | `2-fullscreen-visualiser.png` | A preset composed from the phrase "deep underwater drift", running full-screen across a 48x36 warp mesh with frame feedback. |
+| 3 | `3-composer-from-a-phrase.png` | Describe a preset in words and it is written, compiled by the same code the renderer uses, and run. With no API key the deterministic composer does it in the browser — which is what happened here. |
+| 4 | `4-equaliser.png` | The equaliser. Those band labels — 60, 170, 310, 600 — once rendered as `170310600`, because the cells were a pixel too narrow. No test caught it; a screenshot did. |
+| 5 | `5-playlist.png` | The playlist window, drawn from the skin's own chrome and `PLEDIT.TXT` colours. |
+| 6 | `6-preset-warp-mesh.png` | One of eight bundled presets, all written for this project. Their equations are lexed, parsed and compiled to closures over a `Float64Array`. |
+| 7 | `7-generated-skin-sheets.png` | The built-in skin: 13 BMP sheets painted from source, written to a real 12.8 kB `.wsz`, then read back through the same loader a downloaded skin goes through. |
+
+---
+
+## Field: Demo video URL
+
+```
+[YOUTUBE URL]
+```
+
+**Public.** Not unlisted — the form rejects unlisted.
+
+The file is `nullwave-demo.mp4`: 2:42, 1280x720, H.264 + AAC. Title,
+description and tags to paste into YouTube are in [docs/VIDEO.md](docs/VIDEO.md).
+
+---
+
+## Field: Kiroween category
+
+Nullwave is a **resurrection**: two file formats whose software is gone,
+implemented again rather than imitated.
 
 ---
 

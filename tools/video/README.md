@@ -17,12 +17,20 @@ npm install -g                     # or locally
 pip install edge-tts
 npm i playwright && npx playwright install ffmpeg chrome
 
-npm run make:track                 # .build/nullwave-track.wav
-python narrate.py                  # vo/*.mp3   (see narration.json)
+npm run make:track                 # .build/nullwave-track.wav -> music.wav
+python narrate.py                  # vo/*.mp3     (see narration.json)
+python mix.py                      # audio.wav + mix.json
 node record.mjs                    # video/*.webm -- 166s of the live site
 node cards.mjs                     # cards/*.png  -- real test output
 python assemble.py                 # nullwave-demo.mp4
+node gallery.mjs                   # gallery/*.png -- 3:2 stills for Devpost
 ```
+
+`mix.py` is where the video's timing is decided, not `assemble.py`.
+`assemble.py` reads the segment start times out of `mix.json` and places the
+evidence cards on them, so a card lands on the sentence that describes it
+without anybody holding a stopwatch. Change the narration and the cards
+follow it.
 
 ## Why it is built this way
 
