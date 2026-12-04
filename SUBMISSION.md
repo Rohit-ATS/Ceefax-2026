@@ -81,7 +81,8 @@ from the generated skin, and no audio file ships at all.
 ### How I built it
 
 TypeScript in strict mode, Vite, Vitest, fast-check, Cloudflare Workers.
-**Zero runtime dependencies** — the BMP codec, the ZIP reader and writer, the
+**Zero runtime dependencies** — the BMP codec, the ZIP container reader and
+writer, the
 PNG writer, the ns-eel compiler and the synthesiser are all written in this
 repository. A project whose claim is that it reads the real format cannot
 outsource reading the real format.
@@ -359,6 +360,62 @@ equations a language model wrote — so this was reachable. Both tables are now
 
 **Powers:** not used. Everything above is specs, steering, hooks, custom
 agents, MCP and property-based testing.
+
+---
+
+## Field: "Disclose any pre-existing code or work you used"
+
+Paste the block between the rules. Everything in it is checkable against the
+git history of the repository you are submitting.
+
+---
+
+**Nullwave is a new project, written for Kiroween 2026.** It was not
+scaffolded from a starter kit, template or boilerplate — no `create-vite`, no
+Workers starter. `package.json` declares **zero runtime dependencies**, so
+nothing third-party ships in the 34.3 kB bundle.
+
+Standard tooling, which this question exempts but which I will list anyway:
+TypeScript, Vite, Vitest, fast-check, esbuild, Wrangler and
+`@cloudflare/workers-types`, all dev dependencies.
+
+Three disclosures:
+
+**1. This repository previously held a different project of mine.** Its first
+commit, `5e604fe` on 2026-12-03, is *CEEFAX 2026*, a separate Kiroween entry.
+I built Nullwave in the same repository instead of starting a new one.
+
+No CEEFAX code survives — `git grep -il "ceefax\|teletext\|mode7"` against
+`HEAD` returns nothing, and that project's specs, steering documents, hooks
+and agents were all deleted. But I did **reuse my own scaffolding from it and
+then rewrite it**: `tsconfig.json`, `tsconfig.worker.json`, `vite.config.ts`,
+`wrangler.jsonc`, the `package.json` scripts, `index.html`, the Worker entry
+point, and the shape of `src/ui/autopilot.ts` — the guided-tour module, whose
+`Step` interface and `TOUR` array structure are carried over, though every
+step and caption in it is new. `LICENSE` is byte-identical, being the
+unmodified MIT text. All of it is my own prior work and all of it is visible
+in the history: `git diff 5e604fe HEAD -- <file>` shows every line.
+
+**2. DEFLATE is the platform's, not mine.** The ZIP *container* — central
+directory parsing, local headers, the writer, and CRC-32 — is implemented in
+`src/core/zip.ts`. The compression itself is delegated to
+`DecompressionStream('deflate-raw')` in the browser and `node:zlib` in the
+build tool. The CRC-32 table is generated at runtime from the standard
+polynomial `0xedb88320` rather than copied from anywhere. I would rather say
+this than let "the ZIP reader is written here" be read as a claim about the
+compression algorithm.
+
+**3. No code, artwork or audio from Winamp, Nullsoft or MilkDrop.** Both file
+formats are read from the observed behaviour of the files themselves, not from
+any source or specification of those projects. Nullwave is an independent
+tribute, unaffiliated with and unendorsed by any of them.
+
+**No borrowed assets.** No image and no audio file is an *input*: the skin is
+painted from source at build time and written out as a real `.wsz`, the
+67-glyph bitmap font is hand-cut as `'#'`/`'.'` strings, the music is
+synthesised, and all eight presets were written for this project. The only
+images in the repository are screenshots `npm run make:shots` generates, and
+no audio file ships at all.
 
 ---
 

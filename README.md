@@ -4,9 +4,11 @@ A skinnable audio player and a MilkDrop-class visualiser, rebuilt from the
 **file formats up**, in TypeScript, with **zero runtime dependencies**.
 
 It loads real `.wsz` skins. It runs real `.milk` presets. The BMP codec, the
-ZIP reader, the ns-eel compiler, the warp-mesh renderer and the synthesiser
-are all written in this repository, because a project whose claim is that it
-reads the real format cannot outsource reading the real format.
+ZIP container reader, the ns-eel compiler, the warp-mesh renderer and the
+synthesiser are all written in this repository, because a project whose claim
+is that it reads the real format cannot outsource reading the real format.
+(DEFLATE itself is the platform's — `DecompressionStream('deflate-raw')` in
+the browser, `node:zlib` in the build tool. The container format is ours.)
 
 ![The player and the equaliser](docs/shots/stacked.png)
 

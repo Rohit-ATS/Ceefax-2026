@@ -296,8 +296,8 @@ point at the reason it exists.
 
 ---
 
-*Nullwave is MIT-licensed and has zero runtime dependencies. It's an
-independent reimplementation of two file formats, unaffiliated with Winamp,
-Nullsoft or MilkDrop.*
+  *Nullwave is MIT-licensed and has zero runtime dependencies. It's an
+  independent reimplementation of two file formats, unaffiliated with Winamp,
+  Nullsoft or MilkDrop.*
 
-*Built for Kiroween 2026.*
+  *Built for Kiroween 2026.*
