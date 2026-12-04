@@ -362,6 +362,36 @@ agents, MCP and property-based testing.
 
 ---
 
+## Field: Bonus Blog Prize — blog post URL
+
+The prize requires a post **about Kiro**, published **during the submission
+period** (so: publish it today, before you submit, and paste the live URL).
+
+`BLOG.md` does not qualify. It is about rebuilding the file formats, with
+Kiro as one section near the end — the prize asks for a post about Kiro.
+
+**`BLOG-KIRO.md` is the one to publish.** It is written for dev.to, with the
+front matter already in place; flip `published: false` to `true`. Tags are
+`kiro, ai, testing, webdev` — dev.to allows four.
+
+```
+[BLOG POST URL]
+```
+
+---
+
+## Field: Best Kiro Crew Bonus Prize
+
+**Not entered.** This project does not include a Kiro Crew app — `git ls-files`
+returns no match for "crew", and there is nothing of the kind in `/.kiro`.
+
+The prize states that all items are required to qualify, so leave this field
+blank rather than pointing it at the main repository. Submitting the Nullwave
+repo here would be claiming something the repo does not contain, and the first
+judge to open it would find that out.
+
+---
+
 ## Field: Kiroween category
 
 Nullwave is a **resurrection**: two file formats whose software is gone,
